@@ -175,8 +175,8 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
         data-testid="book-content"
       >
         {/* Book page */}
-        <div className="relative w-full h-full flex items-center justify-center p-4">
-          <div className="max-w-4xl w-full aspect-[4/3] bg-card rounded-2xl shadow-2xl overflow-hidden">
+        <div className="relative w-full h-full flex items-center justify-center p-2">
+          <div className="w-full h-full max-w-none bg-card rounded-xl shadow-2xl overflow-hidden">
             {currentPageData ? (
               <img 
                 src={pageImages[currentPage - 1]}
@@ -190,13 +190,6 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
             )}
           </div>
         </div>
-
-        {/* Page text overlay (if enabled) */}
-        {showText && currentPageData?.text && (
-          <div className="absolute bottom-20 left-4 right-4 bg-card/90 backdrop-blur-sm rounded-lg p-4 shadow-lg">
-            <p className="text-sm leading-relaxed text-foreground">{currentPageData.text}</p>
-          </div>
-        )}
 
         {/* Touch areas for navigation */}
         <div 
