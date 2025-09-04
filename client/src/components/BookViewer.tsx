@@ -81,17 +81,20 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
 
   // Page navigation
   const goToPage = useCallback((page: number) => {
+    console.log('goToPage called:', page, 'pages.length:', pages.length, 'currentPage:', currentPage);
     if (page >= 1 && page <= pages.length) {
       setCurrentPage(page);
       audioState.pause();
     }
-  }, [pages.length, audioState]);
+  }, [pages.length, audioState, currentPage]);
 
   const prevPage = useCallback(() => {
+    console.log('prevPage called, currentPage:', currentPage);
     goToPage(currentPage - 1);
   }, [currentPage, goToPage]);
 
   const nextPage = useCallback(() => {
+    console.log('nextPage called, currentPage:', currentPage, 'pages.length:', pages.length);
     goToPage(currentPage + 1);
   }, [currentPage, goToPage]);
 
@@ -183,7 +186,7 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
                 alt={currentPageData.altText || `Page ${currentPage}`}
                 className="w-full h-full object-contain"
                 data-testid={`img-page-${currentPage}`}
-                style={{ userSelect: 'none', WebkitUserDrag: 'none' }}
+                style={{ userSelect: 'none', WebkitUserDrag: 'none' } as React.CSSProperties}
               />
             ) : (
               <Skeleton className="w-full h-full" />
