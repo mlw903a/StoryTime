@@ -1,0 +1,423 @@
+# === Kids & Planet Read-Aloud (core, no Stripe) ===
+# Paste this whole block into Cursor's terminal (or your terminal).
+# It will create the project, write all files, install deps, and run dev.
+
+set -euo pipefail
+
+APP="kap-readaloud-core"
+rm -rf "$APP"
+mkdir -p "$APP"
+cd "$APP"
+
+############################
+# package.json + tsconfig
+############################
+cat > package.json <<'EOF'
+{
+  "name": "kap-readaloud-core",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "howler": "2.2.4",
+    "next": "14.2.5",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "zustand": "4.5.2"
+  },
+  "devDependencies": {
+    "@types/node": "20.12.7",
+    "@types/react": "18.2.74",
+    "eslint": "8.57.0",
+    "eslint-config-next": "14.2.5",
+    "typescript": "5.4.5"
+  }
+}
+EOF
+
+cat > tsconfig.json <<'EOF'
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["dom","dom.iterable","esnext"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [{"name":"next"}],
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"]
+}
+EOF
+
+cat > next.config.mjs <<'EOF'
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  experimental: { serverActions: { allowedOrigins: ['*'] } }
+};
+export default nextConfig;
+EOF
+
+cat > .gitignore <<'EOF'
+node_modules
+.next
+.env
+.env.local
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+dist
+EOF
+
+############################
+# PWA manifest + service worker + icons
+############################
+mkdir -p public/icons public/books/good-to-go
+
+cat > public/manifest.json <<'EOF'
+{
+  "name": "Kids & Planet Read-Aloud",
+  "short_name": "K&P Books",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0c6dfd",
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
+EOF
+
+# 1x1 png placeholder for icons
+base64 -d > public/icons/icon-192.png <<< "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8zwAAAgMBgHk3VZkAAAAASUVORK5CYII="
+cp public/icons/icon-192.png public/icons/icon-512.png
+
+cat > public/sw.js <<'EOF'
+// Minimal PWA SW with stale-while-revalidate for media
+const CACHE='kap-core-v1';const APP_SHELL=['/','/manifest.json'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(APP_SHELL)))}); 
+self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+ if(u.pathname.match(/\.(png|jpg|jpeg|webp|avif|svg|wav|mp3|aac|opus)$/)){e.respondWith(staleWhileRevalidate(r));return;}
+ e.respondWith(fetch(r).catch(()=>caches.match(r)));});
+async function staleWhileRevalidate(req){const c=await caches.open(CACHE);const x=await c.match(req);
+ const n=fetch(req).then(res=>{c.put(req,res.clone());return res;}).catch(()=>x);return x||n;}
+EOF
+
+############################
+# App router skeleton
+############################
+mkdir -p app app/book/[slug] app/(styles) components lib/data
+
+cat > app/layout.tsx <<'EOF'
+import type { Metadata } from 'next';
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'Kids & Planet Read-Aloud',
+  description: 'Beautiful read-aloud children’s books with synced audio.',
+  manifest: '/manifest.json',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <div id="app">{children}</div>
+        <script dangerouslySetInnerHTML={{ __html: `
+          if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+              navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+          }
+        `}} />
+      </body>
+    </html>
+  );
+}
+EOF
+
+cat > app/page.tsx <<'EOF'
+import Link from 'next/link';
+import { sampleBook } from '@/lib/data/sampleBook';
+
+export default function Home() {
+  return (
+    <main style={{ padding: '1rem', maxWidth: 720, margin: '0 auto' }}>
+      <h1>Kids & Planet Read-Aloud</h1>
+      <p>Tap the sample book to try the read-aloud experience.</p>
+      <ul>
+        <li>
+          <Link href={`/book/${sampleBook.slug}`}>{sampleBook.title}</Link>
+        </li>
+      </ul>
+    </main>
+  );
+}
+EOF
+
+cat > app/book/[slug]/page.tsx <<'EOF'
+'use client';
+import { useParams } from 'next/navigation';
+import { sampleBook } from '@/lib/data/sampleBook';
+import { BookViewer } from '@/components/BookViewer';
+
+export default function BookPage() {
+  const params = useParams();
+  const slug = params?.slug as string;
+  const book = sampleBook.slug === slug ? sampleBook : null;
+
+  if (!book) return <main style={{padding:16}}>Book not found.</main>;
+
+  return (
+    <main style={{ padding: 0, margin: 0 }}>
+      <BookViewer book={book} />
+    </main>
+  );
+}
+EOF
+
+cat > app/globals.css <<'EOF'
+:root { --bg:#ffffff; --fg:#111111; --accent:#0c6dfd; }
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button {
+  font-size: 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+.viewer {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100dvh;
+}
+.page {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.page img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-top: 1px solid #eee;
+  background: #fafafa;
+}
+.progress { flex: 1; margin: 0 12px; }
+EOF
+
+############################
+# Components
+############################
+cat > components/BookViewer.tsx <<'EOF'
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { Howl } from 'howler';
+import type { Book } from '@/lib/types';
+
+export function BookViewer({ book }: { book: Book }) {
+  const [page, setPage] = useState(0);
+  const audioRef = useRef<Howl | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  const current = book.pages[page];
+  const nextPage = () => setPage(p => Math.min(book.pages.length - 1, p + 1));
+  const prevPage = () => setPage(p => Math.max(0, p - 1));
+
+  // Preload next page image
+  useEffect(() => {
+    const next = book.pages[page + 1];
+    if (next?.image) {
+      const img = new Image();
+      img.src = next.image;
+    }
+  }, [page, book.pages]);
+
+  // Setup audio when page changes
+  useEffect(() => {
+    audioRef.current?.unload();
+    const howl = new Howl({ src: [current.audio], html5: true, preload: true, onend: () => setPlaying(false) });
+    audioRef.current = howl;
+    setProgress(0);
+    setPlaying(false);
+    return () => howl.unload();
+  }, [current.audio]);
+
+  // Progress
+  useEffect(() => {
+    const id = setInterval(() => {
+      const h = audioRef.current;
+      if (!h) return;
+      const dur = Math.max(1e-6, h.duration());
+      setProgress((h.seek() as number) / dur);
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+
+  const onPlayPause = () => {
+    const h = audioRef.current;
+    if (!h) return;
+    if (h.playing()) { h.pause(); setPlaying(false); } else { h.play(); setPlaying(true); }
+  };
+
+  const onSeek = (v: number) => {
+    const h = audioRef.current;
+    if (!h) return;
+    const dur = Math.max(1e-6, h.duration());
+    h.seek(v * dur);
+    setProgress(v);
+  };
+
+  // Touch navigation
+  const touch = useRef<{x: number, y: number} | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.changedTouches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const t = e.changedTouches[0];
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+      if (dx < 0) nextPage(); else prevPage();
+    }
+  };
+
+  return (
+    <div className="viewer">
+      <div className="page" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <img src={current.image} alt={current.alt || `Page ${page+1}`} draggable={false} />
+      </div>
+
+      <div className="controls">
+        <button onClick={prevPage} disabled={page === 0}>Prev</button>
+        <button onClick={onPlayPause}>{playing ? 'Pause' : 'Play'}</button>
+        <input
+          className="progress"
+          type="range"
+          min={0}
+          max={1}
+          step={0.01}
+          value={progress}
+          onChange={(e) => onSeek(parseFloat(e.target.value))}
+        />
+        <span>{page+1}/{book.pages.length}</span>
+        <button onClick={nextPage} disabled={page === book.pages.length - 1}>Next</button>
+      </div>
+    </div>
+  );
+}
+EOF
+
+############################
+# Types + sample data
+############################
+mkdir -p lib lib/data
+cat > lib/types.ts <<'EOF'
+export type Page = { image: string; audio: string; alt?: string; };
+export type Book = { slug: string; title: string; pages: Page[]; charityUrl?: string; age?: string; };
+EOF
+
+cat > lib/data/sampleBook.ts <<'EOF'
+import type { Book } from '@/lib/types';
+
+export const sampleBook: Book = {
+  slug: 'good-to-go',
+  title: 'Good to Go (Sample)',
+  age: '5–9',
+  charityUrl: 'https://oceanbags.com',
+  pages: [
+    { image: '/books/good-to-go/page-1.svg', audio: '/books/good-to-go/page-1.wav', alt: 'Cover page' },
+    { image: '/books/good-to-go/page-2.svg', audio: '/books/good-to-go/page-2.wav' },
+    { image: '/books/good-to-go/page-3.svg', audio: '/books/good-to-go/page-3.wav' },
+    { image: '/books/good-to-go/page-4.svg', audio: '/books/good-to-go/page-4.wav' }
+  ]
+};
+EOF
+
+############################
+# Sample assets (SVG pages + tiny WAVs)
+############################
+cat > public/books/good-to-go/page-1.svg <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#F5F5F5"/>
+  <text x="50%" y="45%" dominant-baseline="middle" text-anchor="middle" font-size="64" font-family="Arial" fill="#222">Good to Go — Page 1</text>
+  <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="28" font-family="Georgia" fill="#444">Tap Play to hear Toni read this page.</text>
+</svg>
+EOF
+sed 's/Page 1/Page 2/' public/books/good-to-go/page-1.svg > public/books/good-to-go/page-2.svg
+sed 's/Page 1/Page 3/' public/books/good-to-go/page-1.svg > public/books/good-to-go/page-3.svg
+sed 's/Page 1/Page 4/' public/books/good-to-go/page-1.svg > public/books/good-to-go/page-4.svg
+
+# tiny mono WAV tones (1.2s) generated via node one-liners
+node - <<'EOF'
+const fs = require('fs');
+function wav(freq){
+  const rate=44100,dur=1.2,n=Math.floor(rate*dur);
+  const buf = Buffer.alloc(44 + n*2);
+  buf.write('RIFF',0); buf.writeUInt32LE(36+n*2,4); buf.write('WAVE',8);
+  buf.write('fmt ',12); buf.writeUInt32LE(16,16); buf.writeUInt16LE(1,20); buf.writeUInt16LE(1,22);
+  buf.writeUInt32LE(rate,24); buf.writeUInt32LE(rate*2,28); buf.writeUInt16LE(2,32); buf.writeUInt16LE(16,34);
+  buf.write('data',36); buf.writeUInt32LE(n*2,40);
+  for(let i=0;i<n;i++){ const t=i/rate; const s=Math.sin(2*Math.PI*freq*t)*0.2; buf.writeInt16LE((s*32767)|0,44+i*2); }
+  return buf;
+}
+[[1,340],[2,380],[3,420],[4,460]].forEach(([idx,f])=>{
+  fs.writeFileSync(`public/books/good-to-go/page-${idx}.wav`, wav(f));
+});
+EOF
+
+############################
+# README
+############################
+cat > README.md <<'EOF'
+# Kids & Planet Read-Aloud — Core Starter
+
+Mobile-first Next.js PWA to deliver page-turn read-aloud books with per-page audio.
+No payments, no backend — clean MVP you can deploy today.
+
+## Run locally
+```bash
+npm install
+npm run dev
