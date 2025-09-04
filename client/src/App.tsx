@@ -1,0 +1,48 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import BookReader from "@/pages/book-reader";
+import NotFound from "@/pages/not-found";
+
+function Home() {
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="text-center max-w-md">
+        <h1 className="text-3xl font-bold mb-4 text-foreground">Kids Interactive Books</h1>
+        <p className="text-muted-foreground mb-6">Beautiful read-aloud children's books with interactive features</p>
+        <a 
+          href="/book/good-to-go" 
+          className="inline-block bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+          data-testid="link-good-to-go-book"
+        >
+          Read "Good to Go"
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/book/:slug" component={BookReader} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Router />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
