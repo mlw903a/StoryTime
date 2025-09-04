@@ -22,7 +22,7 @@ const placeholderAudioUrls = [
   'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmIZBSWK3vLNeSgKJ37J8N2QOQkUXrDpzkdFCgeZ4PTuhDYJGWWy5dCUQAoYZ7zr3EZCCD2HwOF8HwgmZcT',
 ];
 
-// Map uploaded images to pages
+// Map uploaded images to pages - Note: the images are numbered sequentially but correspond to different story pages
 const pageImages = [page1Image, page2Image, page3Image];
 
 export function BookViewer({ bookSlug }: BookViewerProps) {
@@ -81,20 +81,17 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
 
   // Page navigation
   const goToPage = useCallback((page: number) => {
-    console.log('goToPage called:', page, 'pages.length:', pages.length, 'currentPage:', currentPage);
     if (page >= 1 && page <= pages.length) {
       setCurrentPage(page);
       audioState.pause();
     }
-  }, [pages.length, audioState, currentPage]);
+  }, [pages.length, audioState]);
 
   const prevPage = useCallback(() => {
-    console.log('prevPage called, currentPage:', currentPage);
     goToPage(currentPage - 1);
   }, [currentPage, goToPage]);
 
   const nextPage = useCallback(() => {
-    console.log('nextPage called, currentPage:', currentPage, 'pages.length:', pages.length);
     goToPage(currentPage + 1);
   }, [currentPage, goToPage]);
 
@@ -180,8 +177,9 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
         {/* Book page */}
         <div className="relative w-full h-full flex items-center justify-center p-2">
           <div className="w-full h-full max-w-none bg-card rounded-xl shadow-2xl overflow-hidden">
-            {currentPageData ? (
+            {currentPageData && pageImages[currentPage - 1] ? (
               <img 
+                key={currentPage}
                 src={pageImages[currentPage - 1]}
                 alt={currentPageData.altText || `Page ${currentPage}`}
                 className="w-full h-full object-contain"
