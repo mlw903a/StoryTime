@@ -10,14 +10,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import page1Image from '@assets/Good to go Draft format 5 single pages_Page_04_1757014070841.jpg';
 import page2Image from '@assets/Good to go Draft format 5 single pages_Page_05_1757014070834.jpg';
 import page3Image from '@assets/Good to go Draft format 5 single pages_Page_06_1757014070831.jpg';
+import page1Audio from '@assets/Children\'s Book - Page 2_1757018319868.wav';
 
 interface BookViewerProps {
   bookSlug: string;
 }
 
-// Placeholder audio URLs - in production these would be real audio files
-const placeholderAudioUrls = [
-  'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmIZBSWK3vLNeSgKJ37J8N2QOQkUXrDpzkdFCgeZ4PTuhDYJGWWy5dCUQAoYZ7zr3EZCCD2HwOF8HwgmZcT',
+// Audio URLs - real audio for page 1, placeholder for others
+const audioUrls = [
+  page1Audio, // Real uploaded audio for page 1
   'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmIZBSWK3vLNeSgKJ37J8N2QOQkUXrDpzkdFCgeZ4PTuhDYJGWWy5dCUQAoYZ7zr3EZCCD2HwOF8HwgmZcT',
   'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmIZBSWK3vLNeSgKJ37J8N2QOQkUXrDpzkdFCgeZ4PTuhDYJGWWy5dCUQAoYZ7zr3EZCCD2HwOF8HwgmZcT',
 ];
@@ -46,7 +47,7 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
 
   const isLoading = bookLoading || pagesLoading;
   const currentPageData = pages[currentPage - 1];
-  const currentAudioUrl = currentPageData ? placeholderAudioUrls[currentPage - 1] : undefined;
+  const currentAudioUrl = currentPageData ? audioUrls[currentPage - 1] : undefined;
 
   // Audio hook
   const audioState = useAudio(currentAudioUrl);
