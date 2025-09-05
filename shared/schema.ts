@@ -54,7 +54,7 @@ export const goodToGoBook: Book = {
   slug: "good-to-go",
   description: "The story of Gilly-Ann and her beloved blue boots",
   ageRange: "5-9 years",
-  totalPages: 26,
+  totalPages: 27,
   coverImage: "/images/good-to-go-cover.jpg",
   settings: {
     autoAdvance: true,
@@ -63,12 +63,12 @@ export const goodToGoBook: Book = {
   }
 };
 
-export const goodToGoPages: BookPage[] = Array.from({ length: 26 }, (_, i) => ({
-  id: `page-${i + 1}`,
+export const goodToGoPages: BookPage[] = Array.from({ length: 27 }, (_, i) => ({
+  id: `page-${i}`,
   bookId: "good-to-go-1",
-  pageNumber: i + 1,
-  imageUrl: `/images/good-to-go-page-${i + 1}.jpg`,
-  audioUrl: `/audio/good-to-go-page-${i + 1}.mp3`,
-  text: `Story text for page ${i + 1}`,
-  altText: `Good to Go story page ${i + 1}`
+  pageNumber: i,
+  imageUrl: `/images/good-to-go-page-${i}.jpg`,
+  audioUrl: `/audio/good-to-go-page-${i}.mp3`,
+  text: `Story text for page ${i}`,
+  altText: `Good to Go story page ${i}`
 }));

@@ -8,6 +8,7 @@ import { AudioControls } from './AudioControls';
 import { SettingsPanel } from './SettingsPanel';
 import { Skeleton } from '@/components/ui/skeleton';
 import titleImage from '@assets/Image/G2G Title.jpg';
+import page0Image from '@assets/Image/G2G 0.jpg';
 import page1Image from '@assets/Image/G2G 1.jpg';
 import page2Image from '@assets/Image/G2G 2.jpg';
 import page3Image from '@assets/Image/G2G 3.jpg';
@@ -34,6 +35,7 @@ import page23Image from '@assets/Image/G2G 23.jpg';
 import page24Image from '@assets/Image/G2G 24.jpg';
 import page25Image from '@assets/Image/G2G 25.jpg';
 import page26Image from '@assets/Image/G2G 26.jpg';
+import page0Audio from '@assets/Audio/G2G 0.wav';
 import page1Audio from '@assets/Audio/G2G 1.wav';
 import page2Audio from '@assets/Audio/G2G 2.wav';
 import page3Audio from '@assets/Audio/G2G 3.wav';
@@ -65,22 +67,22 @@ interface BookViewerProps {
   bookSlug: string;
 }
 
-// Audio URLs - all real uploaded audio files
+// Audio URLs - all real uploaded audio files (pages 0-26)
 const audioUrls = [
-  page1Audio, page2Audio, page3Audio, page4Audio, page5Audio, page6Audio, page7Audio, page8Audio, page9Audio, page10Audio,
+  page0Audio, page1Audio, page2Audio, page3Audio, page4Audio, page5Audio, page6Audio, page7Audio, page8Audio, page9Audio, page10Audio,
   page11Audio, page12Audio, page13Audio, page14Audio, page15Audio, page16Audio, page17Audio, page18Audio, page19Audio, page20Audio,
   page21Audio, page22Audio, page23Audio, page24Audio, page25Audio, page26Audio
 ];
 
-// Map uploaded images to pages
+// Map uploaded images to pages (pages 0-26)
 const pageImages = [
-  page1Image, page2Image, page3Image, page4Image, page5Image, page6Image, page7Image, page8Image, page9Image, page10Image,
+  page0Image, page1Image, page2Image, page3Image, page4Image, page5Image, page6Image, page7Image, page8Image, page9Image, page10Image,
   page11Image, page12Image, page13Image, page14Image, page15Image, page16Image, page17Image, page18Image, page19Image, page20Image,
   page21Image, page22Image, page23Image, page24Image, page25Image, page26Image
 ];
 
 export function BookViewer({ bookSlug }: BookViewerProps) {
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(0);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(true);
@@ -99,8 +101,8 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
   });
 
   const isLoading = bookLoading || pagesLoading;
-  const currentPageData = pages[currentPage - 1];
-  const currentAudioUrl = currentPageData ? audioUrls[currentPage - 1] : undefined;
+  const currentPageData = pages[currentPage];
+  const currentAudioUrl = currentPageData ? audioUrls[currentPage] : undefined;
 
   // Audio hook
   const audioState = useAudio(currentAudioUrl);
@@ -126,7 +128,7 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
 
   // Auto-advance when audio ends
   useEffect(() => {
-    if (!audioState.isPlaying && audioState.progress === 1 && autoAdvance && currentPage < pages.length) {
+    if (!audioState.isPlaying && audioState.progress === 1 && autoAdvance && currentPage < pages.length - 1) {
       setTimeout(() => {
         setCurrentPage(prev => prev + 1);
       }, 1000);
@@ -135,7 +137,7 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
 
   // Page navigation
   const goToPage = useCallback((page: number) => {
-    if (page >= 1 && page <= pages.length) {
+    if (page >= 0 && page < pages.length) {
       setCurrentPage(page);
       audioState.pause();
     }
@@ -212,7 +214,7 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
       {/* Header */}
       <BookHeader
         title={book.title}
-        currentPage={currentPage}
+        currentPage={currentPage + 1}
         totalPages={pages.length}
         onBack={() => window.history.back()}
         onSettings={() => setSettingsVisible(true)}
@@ -231,10 +233,10 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
         {/* Book page */}
         <div className="relative w-full h-full flex items-center justify-center p-2">
           <div className="w-full h-full max-w-none bg-card rounded-xl shadow-2xl overflow-hidden">
-            {currentPageData && pageImages[currentPage - 1] ? (
+            {currentPageData && pageImages[currentPage] ? (
               <img 
                 key={currentPage}
-                src={pageImages[currentPage - 1]}
+                src={pageImages[currentPage]}
                 alt={currentPageData.altText || `Page ${currentPage}`}
                 className="w-full h-full object-contain"
                 data-testid={`img-page-${currentPage}`}
@@ -262,7 +264,7 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
       {/* Audio Controls */}
       <AudioControls
         audioState={audioState}
-        currentPage={currentPage}
+        currentPage={currentPage + 1}
         totalPages={pages.length}
         autoAdvance={autoAdvance}
         visible={controlsVisible}
