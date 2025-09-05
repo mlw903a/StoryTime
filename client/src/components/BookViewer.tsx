@@ -7,13 +7,59 @@ import { BookHeader } from './BookHeader';
 import { AudioControls } from './AudioControls';
 import { SettingsPanel } from './SettingsPanel';
 import { Skeleton } from '@/components/ui/skeleton';
-import titleImage from '@assets/G2G Title.jpg';
-import page1Image from '@assets/G2G 1.jpg';
-import page2Image from '@assets/G2G 2.jpg';
-import page3Image from '@assets/G2G 3.jpg';
+import titleImage from '@assets/Image/G2G Title.jpg';
+import page1Image from '@assets/Image/G2G 1.jpg';
+import page2Image from '@assets/Image/G2G 2.jpg';
+import page3Image from '@assets/Image/G2G 3.jpg';
+import page4Image from '@assets/Image/G2G 4.jpg';
+import page5Image from '@assets/Image/G2G 5.jpg';
+import page6Image from '@assets/Image/G2G 6.jpg';
+import page7Image from '@assets/Image/G2G 7.jpg';
+import page8Image from '@assets/Image/G2G 8.jpg';
+import page9Image from '@assets/Image/G2G 9.jpg';
+import page10Image from '@assets/Image/G2G 10.jpg';
+import page11Image from '@assets/Image/G2G 11.jpg';
+import page12Image from '@assets/Image/G2G 12.jpg';
+import page13Image from '@assets/Image/G2G 13.jpg';
+import page14Image from '@assets/Image/G2G 14.jpg';
+import page15Image from '@assets/Image/G2G 15.jpg';
+import page16Image from '@assets/Image/G2G 16.jpg';
+import page17Image from '@assets/Image/G2G 17.jpg';
+import page18Image from '@assets/Image/G2G 18.jpg';
+import page19Image from '@assets/Image/G2G 19.jpg';
+import page20Image from '@assets/Image/G2G 20.jpg';
+import page21Image from '@assets/Image/G2G 21.jpg';
+import page22Image from '@assets/Image/G2G 22.jpg';
+import page23Image from '@assets/Image/G2G 23.jpg';
+import page24Image from '@assets/Image/G2G 24.jpg';
+import page25Image from '@assets/Image/G2G 25.jpg';
+import page26Image from '@assets/Image/G2G 26.jpg';
 import page1Audio from '@assets/Audio/G2G 1.wav';
 import page2Audio from '@assets/Audio/G2G 2.wav';
 import page3Audio from '@assets/Audio/G2G 3.wav';
+import page4Audio from '@assets/Audio/G2G 4.wav';
+import page5Audio from '@assets/Audio/G2G 5.wav';
+import page6Audio from '@assets/Audio/G2G 6.wav';
+import page7Audio from '@assets/Audio/G2G 7.wav';
+import page8Audio from '@assets/Audio/G2G 8.wav';
+import page9Audio from '@assets/Audio/G2G 9.wav';
+import page10Audio from '@assets/Audio/G2G 10.wav';
+import page11Audio from '@assets/Audio/G2G 11.wav';
+import page12Audio from '@assets/Audio/G2G 12.wav';
+import page13Audio from '@assets/Audio/G2G 13.wav';
+import page14Audio from '@assets/Audio/G2G 14.wav';
+import page15Audio from '@assets/Audio/G2G 15.wav';
+import page16Audio from '@assets/Audio/G2G 16.wav';
+import page17Audio from '@assets/Audio/G2G 17.wav';
+import page18Audio from '@assets/Audio/G2G 18.wav';
+import page19Audio from '@assets/Audio/G2G 19.wav';
+import page20Audio from '@assets/Audio/G2G 20.wav';
+import page21Audio from '@assets/Audio/G2G 21.wav';
+import page22Audio from '@assets/Audio/G2G 22.wav';
+import page23Audio from '@assets/Audio/G2G 23.wav';
+import page24Audio from '@assets/Audio/G2G 24.wav';
+import page25Audio from '@assets/Audio/G2G 25.wav';
+import page26Audio from '@assets/Audio/G2G 26.wav';
 
 interface BookViewerProps {
   bookSlug: string;
@@ -21,13 +67,17 @@ interface BookViewerProps {
 
 // Audio URLs - all real uploaded audio files
 const audioUrls = [
-  page1Audio, // G2G 1.wav linked with G2G 1.jpg
-  page2Audio, // G2G 2.wav linked with G2G 2.jpg  
-  page3Audio, // G2G 3.wav linked with G2G 3.jpg
+  page1Audio, page2Audio, page3Audio, page4Audio, page5Audio, page6Audio, page7Audio, page8Audio, page9Audio, page10Audio,
+  page11Audio, page12Audio, page13Audio, page14Audio, page15Audio, page16Audio, page17Audio, page18Audio, page19Audio, page20Audio,
+  page21Audio, page22Audio, page23Audio, page24Audio, page25Audio, page26Audio
 ];
 
 // Map uploaded images to pages
-const pageImages = [page1Image, page2Image, page3Image];
+const pageImages = [
+  page1Image, page2Image, page3Image, page4Image, page5Image, page6Image, page7Image, page8Image, page9Image, page10Image,
+  page11Image, page12Image, page13Image, page14Image, page15Image, page16Image, page17Image, page18Image, page19Image, page20Image,
+  page21Image, page22Image, page23Image, page24Image, page25Image, page26Image
+];
 
 export function BookViewer({ bookSlug }: BookViewerProps) {
   const [currentPage, setCurrentPage] = useState(1);
