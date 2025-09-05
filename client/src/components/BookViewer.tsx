@@ -293,18 +293,45 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
           </div>
         </div>
 
-        {/* Play Again Button for listen-and-read mode */}
+        {/* Control buttons for listen-and-read mode after audio finishes */}
         {readingMode === 'listen-and-read' && audioFinished && (
-          <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-20">
-            <Button 
-              onClick={playAgain}
-              size="lg"
-              className="bg-primary/90 hover:bg-primary text-primary-foreground shadow-lg"
-              data-testid="button-play-again"
-            >
-              <RotateCcw className="w-5 h-5 mr-2" />
-              🔁 Play Again
-            </Button>
+          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20">
+            <div className="flex items-center gap-4 bg-background/95 backdrop-blur-sm p-4 rounded-2xl shadow-xl border">
+              {/* Previous Page Button */}
+              <Button 
+                onClick={prevPage}
+                size="lg"
+                variant="outline"
+                disabled={currentPage === 0}
+                className="shadow-lg disabled:opacity-50"
+                data-testid="button-prev-page"
+              >
+                ← Previous
+              </Button>
+              
+              {/* Play Again Button */}
+              <Button 
+                onClick={playAgain}
+                size="lg"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+                data-testid="button-play-again"
+              >
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Play Again
+              </Button>
+              
+              {/* Next Page Button */}
+              <Button 
+                onClick={nextPage}
+                size="lg"
+                variant="outline"
+                disabled={currentPage >= pages.length - 1}
+                className="shadow-lg disabled:opacity-50"
+                data-testid="button-next-page"
+              >
+                Next →
+              </Button>
+            </div>
           </div>
         )}
 

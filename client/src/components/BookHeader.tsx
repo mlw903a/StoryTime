@@ -6,7 +6,7 @@ interface BookHeaderProps {
   currentPage: number;
   totalPages: number;
   onBack: () => void;
-  onSettings: () => void;
+  onSettings?: () => void;
   visible: boolean;
 }
 
@@ -43,15 +43,17 @@ export function BookHeader({
           <div className="text-sm font-medium text-muted-foreground bg-card px-3 py-1 rounded-full shadow-sm">
             <span data-testid="text-page-current">{currentPage}</span> / <span data-testid="text-page-total">{totalPages}</span>
           </div>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={onSettings}
-            className="w-10 h-10 rounded-full bg-card shadow-lg hover:scale-105 transition-transform"
-            data-testid="button-settings"
-          >
-            <Settings className="w-5 h-5" />
-          </Button>
+          {onSettings && (
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={onSettings}
+              className="w-10 h-10 rounded-full bg-card shadow-lg hover:scale-105 transition-transform"
+              data-testid="button-settings"
+            >
+              <Settings className="w-5 h-5" />
+            </Button>
+          )}
         </div>
       </div>
     </div>
