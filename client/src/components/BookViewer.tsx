@@ -7,6 +7,9 @@ import { BookHeader } from './BookHeader';
 import { AudioControls } from './AudioControls';
 import { SettingsPanel } from './SettingsPanel';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { ReadingMode } from './ReadingModeSelector';
+import { RotateCcw } from 'lucide-react';
 import titleImage from '@assets/Image/G2G Title.jpg';
 import page0Image from '@assets/Image/G2G 0.jpg';
 import page1Image from '@assets/Image/G2G 1.jpg';
@@ -65,6 +68,7 @@ import page26Audio from '@assets/Audio/G2G 26.wav';
 
 interface BookViewerProps {
   bookSlug: string;
+  readingMode: ReadingMode;
 }
 
 // Audio URLs - all real uploaded audio files (pages 0-26)
@@ -81,14 +85,16 @@ const pageImages = [
   page21Image, page22Image, page23Image, page24Image, page25Image, page26Image
 ];
 
-export function BookViewer({ bookSlug }: BookViewerProps) {
+export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const [currentPage, setCurrentPage] = useState(0);
-  const [controlsVisible, setControlsVisible] = useState(true);
+  const [controlsVisible, setControlsVisible] = useState(readingMode === 'read-by-myself');
   const [settingsVisible, setSettingsVisible] = useState(false);
-  const [autoAdvance, setAutoAdvance] = useState(true);
+  const [autoAdvance, setAutoAdvance] = useState(readingMode === 'listen-and-read');
   const [showText, setShowText] = useState(true);
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [lastInteraction, setLastInteraction] = useState(Date.now());
+  const [audioFinished, setAudioFinished] = useState(false);
+  const [hasPlayedOnThisPage, setHasPlayedOnThisPage] = useState(false);
 
   // Fetch book data
   const { data: book, isLoading: bookLoading } = useQuery<Book>({
@@ -102,21 +108,23 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
 
   const isLoading = bookLoading || pagesLoading;
   const currentPageData = pages[currentPage];
-  const currentAudioUrl = currentPageData ? audioUrls[currentPage] : undefined;
+  const currentAudioUrl = (readingMode === 'listen-and-read' && currentPageData) ? audioUrls[currentPage] : undefined;
 
   // Audio hook
   const audioState = useAudio(currentAudioUrl);
 
-  // Auto-hide controls
+  // Auto-hide controls (only for read-by-myself mode)
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (Date.now() - lastInteraction > 3000) {
-        setControlsVisible(false);
-      }
-    }, 3000);
+    if (readingMode === 'read-by-myself') {
+      const timer = setTimeout(() => {
+        if (Date.now() - lastInteraction > 3000) {
+          setControlsVisible(false);
+        }
+      }, 3000);
 
-    return () => clearTimeout(timer);
-  }, [lastInteraction]);
+      return () => clearTimeout(timer);
+    }
+  }, [lastInteraction, readingMode]);
 
   // Handle interaction
   const handleInteraction = useCallback(() => {
@@ -126,22 +134,50 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
     }
   }, [controlsVisible]);
 
-  // Auto-advance when audio ends
+  // Auto-play audio when page changes in listen-and-read mode
   useEffect(() => {
-    if (!audioState.isPlaying && audioState.progress === 1 && autoAdvance && currentPage < pages.length - 1) {
-      setTimeout(() => {
-        setCurrentPage(prev => prev + 1);
-      }, 1000);
+    if (readingMode === 'listen-and-read' && currentAudioUrl && !hasPlayedOnThisPage) {
+      // Small delay to ensure audio is ready
+      const timer = setTimeout(() => {
+        audioState.play();
+        setAudioFinished(false);
+        setHasPlayedOnThisPage(true);
+      }, 200);
+
+      return () => clearTimeout(timer);
     }
-  }, [audioState.isPlaying, audioState.progress, autoAdvance, currentPage, pages.length]);
+  }, [readingMode, currentPage, currentAudioUrl, hasPlayedOnThisPage]);
+
+  // Track when audio finishes and handle auto-advance
+  useEffect(() => {
+    if (readingMode === 'listen-and-read' && !audioState.isPlaying && audioState.progress === 1 && hasPlayedOnThisPage) {
+      setAudioFinished(true);
+      
+      if (autoAdvance && currentPage < pages.length - 1) {
+        setTimeout(() => {
+          setCurrentPage(prev => prev + 1);
+        }, 1000);
+      }
+    }
+  }, [audioState.isPlaying, audioState.progress, autoAdvance, currentPage, pages.length, readingMode, hasPlayedOnThisPage]);
+
+  // Reset audio state when page changes
+  useEffect(() => {
+    setAudioFinished(false);
+    setHasPlayedOnThisPage(false);
+  }, [currentPage]);
 
   // Page navigation
   const goToPage = useCallback((page: number) => {
     if (page >= 0 && page < pages.length) {
       setCurrentPage(page);
-      audioState.pause();
+      if (readingMode === 'listen-and-read') {
+        audioState.pause();
+        setAudioFinished(false);
+        setHasPlayedOnThisPage(false);
+      }
     }
-  }, [pages.length, audioState]);
+  }, [pages.length, audioState, readingMode]);
 
   const prevPage = useCallback(() => {
     goToPage(currentPage - 1);
@@ -150,6 +186,15 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
   const nextPage = useCallback(() => {
     goToPage(currentPage + 1);
   }, [currentPage, goToPage]);
+
+  // Play again functionality for listen-and-read mode
+  const playAgain = useCallback(() => {
+    if (currentAudioUrl) {
+      audioState.seek(0);
+      audioState.play();
+      setAudioFinished(false);
+    }
+  }, [currentAudioUrl, audioState]);
 
   // Gesture handlers
   const { handleTouchStart, handleTouchEnd, handleTouchCancel } = useGestures({
@@ -217,8 +262,8 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
         currentPage={currentPage + 1}
         totalPages={pages.length}
         onBack={() => window.history.back()}
-        onSettings={() => setSettingsVisible(true)}
-        visible={controlsVisible}
+        onSettings={readingMode === 'read-by-myself' ? () => setSettingsVisible(true) : undefined}
+        visible={controlsVisible || readingMode === 'listen-and-read'}
       />
 
       {/* Main book content */}
@@ -248,6 +293,21 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
           </div>
         </div>
 
+        {/* Play Again Button for listen-and-read mode */}
+        {readingMode === 'listen-and-read' && audioFinished && (
+          <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-20">
+            <Button 
+              onClick={playAgain}
+              size="lg"
+              className="bg-primary/90 hover:bg-primary text-primary-foreground shadow-lg"
+              data-testid="button-play-again"
+            >
+              <RotateCcw className="w-5 h-5 mr-2" />
+              🔁 Play Again
+            </Button>
+          </div>
+        )}
+
         {/* Touch areas for navigation */}
         <div 
           className="absolute left-0 top-0 w-1/4 h-full z-10 cursor-pointer"
@@ -261,33 +321,37 @@ export function BookViewer({ bookSlug }: BookViewerProps) {
         />
       </div>
 
-      {/* Audio Controls */}
-      <AudioControls
-        audioState={audioState}
-        currentPage={currentPage + 1}
-        totalPages={pages.length}
-        autoAdvance={autoAdvance}
-        visible={controlsVisible}
-        onTogglePlayPause={audioState.togglePlayPause}
-        onSeek={audioState.seekByProgress}
-        onSkipTime={audioState.skipTime}
-        onToggleMute={audioState.toggleMute}
-        onPrevPage={prevPage}
-        onNextPage={nextPage}
-        onToggleAutoAdvance={() => setAutoAdvance(!autoAdvance)}
-      />
+      {/* Audio Controls - Only show for read-by-myself mode */}
+      {readingMode === 'read-by-myself' && (
+        <AudioControls
+          audioState={audioState}
+          currentPage={currentPage + 1}
+          totalPages={pages.length}
+          autoAdvance={autoAdvance}
+          visible={controlsVisible}
+          onTogglePlayPause={audioState.togglePlayPause}
+          onSeek={audioState.seekByProgress}
+          onSkipTime={audioState.skipTime}
+          onToggleMute={audioState.toggleMute}
+          onPrevPage={prevPage}
+          onNextPage={nextPage}
+          onToggleAutoAdvance={() => setAutoAdvance(!autoAdvance)}
+        />
+      )}
 
-      {/* Settings Panel */}
-      <SettingsPanel
-        visible={settingsVisible}
-        autoAdvance={autoAdvance}
-        showText={showText}
-        playbackSpeed={playbackSpeed}
-        onClose={() => setSettingsVisible(false)}
-        onToggleAutoAdvance={() => setAutoAdvance(!autoAdvance)}
-        onToggleShowText={() => setShowText(!showText)}
-        onPlaybackSpeedChange={setPlaybackSpeed}
-      />
+      {/* Settings Panel - Only show for read-by-myself mode */}
+      {readingMode === 'read-by-myself' && (
+        <SettingsPanel
+          visible={settingsVisible}
+          autoAdvance={autoAdvance}
+          showText={showText}
+          playbackSpeed={playbackSpeed}
+          onClose={() => setSettingsVisible(false)}
+          onToggleAutoAdvance={() => setAutoAdvance(!autoAdvance)}
+          onToggleShowText={() => setShowText(!showText)}
+          onPlaybackSpeedChange={setPlaybackSpeed}
+        />
+      )}
     </div>
   );
 }

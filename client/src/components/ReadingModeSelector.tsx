@@ -1,0 +1,87 @@
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Volume2, BookOpen } from 'lucide-react';
+
+export type ReadingMode = 'listen-and-read' | 'read-by-myself';
+
+interface ReadingModeSelectorProps {
+  onModeSelect: (mode: ReadingMode) => void;
+  bookTitle: string;
+}
+
+export function ReadingModeSelector({ onModeSelect, bookTitle }: ReadingModeSelectorProps) {
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-cream-50 flex items-center justify-center p-4">
+      <div className="max-w-2xl w-full text-center space-y-8">
+        {/* Header */}
+        <div className="space-y-4">
+          <h1 className="text-4xl font-bold text-primary mb-2">{bookTitle}</h1>
+          <p className="text-xl text-muted-foreground">How would you like to read this book?</p>
+        </div>
+
+        {/* Mode Selection Cards */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Listen & Read Mode */}
+          <Card 
+            className="hover:scale-105 transition-transform cursor-pointer border-2 hover:border-primary"
+            onClick={() => onModeSelect('listen-and-read')}
+            data-testid="button-listen-and-read"
+          >
+            <CardContent className="p-8 text-center space-y-4">
+              <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
+                <Volume2 className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="text-2xl font-semibold text-primary">🔊 Listen & Read</h3>
+              <p className="text-muted-foreground">
+                Hear the story narrated as you follow along. Perfect for bedtime stories and learning to read.
+              </p>
+              <Button 
+                size="lg" 
+                className="w-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onModeSelect('listen-and-read');
+                }}
+              >
+                Start Listening
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Read by Myself Mode */}
+          <Card 
+            className="hover:scale-105 transition-transform cursor-pointer border-2 hover:border-primary"
+            onClick={() => onModeSelect('read-by-myself')}
+            data-testid="button-read-by-myself"
+          >
+            <CardContent className="p-8 text-center space-y-4">
+              <div className="w-16 h-16 mx-auto bg-secondary/10 rounded-full flex items-center justify-center">
+                <BookOpen className="w-8 h-8 text-secondary" />
+              </div>
+              <h3 className="text-2xl font-semibold text-secondary">📖 Read by Myself</h3>
+              <p className="text-muted-foreground">
+                Read silently at your own pace. Great for independent reading and quiet time.
+              </p>
+              <Button 
+                size="lg" 
+                variant="secondary" 
+                className="w-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onModeSelect('read-by-myself');
+                }}
+              >
+                Start Reading
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Footer */}
+        <p className="text-sm text-muted-foreground mt-8">
+          You can always change your reading mode by going back to the beginning.
+        </p>
+      </div>
+    </div>
+  );
+}
