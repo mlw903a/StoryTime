@@ -26,7 +26,7 @@ function Home() {
             className="block bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors"
             data-testid="link-mtt-book"
           >
-            Read "MTT"
+            Read "My Tiny Tiger"
           </a>
         </div>
       </div>

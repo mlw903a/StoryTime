@@ -72,3 +72,29 @@ export const goodToGoPages: BookPage[] = Array.from({ length: 27 }, (_, i) => ({
   text: `Story text for page ${i}`,
   altText: `Good to Go story page ${i}`
 }));
+
+// Static data for My Tiny Tiger (MTT) book
+export const mttBook: Book = {
+  id: "mtt-1",
+  title: "My Tiny Tiger",
+  slug: "mtt",
+  description: "An adorable story about a tiny tiger's adventures",
+  ageRange: "3-7 years",
+  totalPages: 38,
+  coverImage: "/images/mtt-cover.jpg",
+  settings: {
+    autoAdvance: true,
+    showText: true,
+    playbackSpeed: 1.0
+  }
+};
+
+export const mttPages: BookPage[] = Array.from({ length: 38 }, (_, i) => ({
+  id: `mtt-page-${i}`,
+  bookId: "mtt-1",
+  pageNumber: i,
+  imageUrl: `/images/mtt-page-${i + 1}.jpg`,
+  audioUrl: `/audio/mtt-page-${i + 1}.mp3`,
+  text: `My Tiny Tiger story text for page ${i + 1}`,
+  altText: `My Tiny Tiger story page ${i + 1}`
+}));

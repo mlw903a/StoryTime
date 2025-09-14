@@ -1,4 +1,4 @@
-import { type Book, type BookPage, type InsertBook, type InsertBookPage, goodToGoBook, goodToGoPages } from "@shared/schema";
+import { type Book, type BookPage, type InsertBook, type InsertBookPage, goodToGoBook, goodToGoPages, mttBook, mttPages } from "@shared/schema";
 
 export interface IStorage {
   getBook(id: string): Promise<Book | undefined>;
@@ -17,9 +17,12 @@ export class MemStorage implements IStorage {
     this.books = new Map();
     this.bookPages = new Map();
     
-    // Initialize with Good to Go book data
+    // Initialize with book data
     this.books.set(goodToGoBook.id, goodToGoBook);
     this.bookPages.set(goodToGoBook.id, goodToGoPages);
+    
+    this.books.set(mttBook.id, mttBook);
+    this.bookPages.set(mttBook.id, mttPages);
   }
 
   async getBook(id: string): Promise<Book | undefined> {
@@ -36,8 +39,14 @@ export class MemStorage implements IStorage {
 
   async createBook(insertBook: InsertBook): Promise<Book> {
     const book: Book = {
-      ...insertBook,
       id: `book-${Date.now()}`,
+      title: insertBook.title,
+      slug: insertBook.slug,
+      description: insertBook.description ?? null,
+      ageRange: insertBook.ageRange ?? null,
+      totalPages: insertBook.totalPages,
+      coverImage: insertBook.coverImage ?? null,
+      settings: insertBook.settings ?? null,
     };
     this.books.set(book.id, book);
     return book;
@@ -45,8 +54,13 @@ export class MemStorage implements IStorage {
 
   async createBookPage(insertPage: InsertBookPage): Promise<BookPage> {
     const page: BookPage = {
-      ...insertPage,
       id: `page-${Date.now()}`,
+      bookId: insertPage.bookId,
+      pageNumber: insertPage.pageNumber,
+      imageUrl: insertPage.imageUrl,
+      audioUrl: insertPage.audioUrl ?? null,
+      text: insertPage.text ?? null,
+      altText: insertPage.altText ?? null,
     };
     
     const existingPages = this.bookPages.get(insertPage.bookId) || [];
