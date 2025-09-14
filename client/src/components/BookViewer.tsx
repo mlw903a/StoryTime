@@ -65,24 +65,118 @@ import page24Audio from '@assets/G2G Audio/G2G 24.wav';
 import page25Audio from '@assets/G2G Audio/G2G 25.wav';
 import page26Audio from '@assets/G2G Audio/G2G 26.wav';
 
+// MTT Images - pages 1-39
+import mtt1Image from '@assets/MTT Image/MTT 1.jpg';
+import mtt2Image from '@assets/MTT Image/MTT 2.jpg';
+import mtt3Image from '@assets/MTT Image/MTT 3.jpg';
+import mtt4Image from '@assets/MTT Image/MTT 4.jpg';
+import mtt5Image from '@assets/MTT Image/MTT 5.jpg';
+import mtt6Image from '@assets/MTT Image/MTT 6.jpg';
+import mtt7Image from '@assets/MTT Image/MTT 7.jpg';
+import mtt8Image from '@assets/MTT Image/MTT 8.jpg';
+import mtt9Image from '@assets/MTT Image/MTT 9.jpg';
+import mtt10Image from '@assets/MTT Image/MTT 10.jpg';
+import mtt11Image from '@assets/MTT Image/MTT 11.jpg';
+import mtt12Image from '@assets/MTT Image/MTT 12.jpg';
+import mtt13Image from '@assets/MTT Image/MTT 13.jpg';
+import mtt14Image from '@assets/MTT Image/MTT 14.jpg';
+import mtt15Image from '@assets/MTT Image/MTT 15.jpg';
+import mtt16Image from '@assets/MTT Image/MTT 16.jpg';
+import mtt17Image from '@assets/MTT Image/MTT 17.jpg';
+import mtt18Image from '@assets/MTT Image/MTT 18.jpg';
+import mtt20Image from '@assets/MTT Image/MTT 20.jpg';
+import mtt21Image from '@assets/MTT Image/MTT 21.jpg';
+import mtt22Image from '@assets/MTT Image/MTT 22.jpg';
+import mtt23Image from '@assets/MTT Image/MTT 23.jpg';
+import mtt24Image from '@assets/MTT Image/MTT 24.jpg';
+import mtt25Image from '@assets/MTT Image/MTT 25.jpg';
+import mtt26Image from '@assets/MTT Image/MTT 26.jpg';
+import mtt27Image from '@assets/MTT Image/MTT 27.jpg';
+import mtt28Image from '@assets/MTT Image/MTT 28.jpg';
+import mtt29Image from '@assets/MTT Image/MTT 29.jpg';
+import mtt30Image from '@assets/MTT Image/MTT 30.jpg';
+import mtt31Image from '@assets/MTT Image/MTT 31.jpg';
+import mtt32Image from '@assets/MTT Image/MTT 32.jpg';
+import mtt33Image from '@assets/MTT Image/MTT 33.jpg';
+import mtt34Image from '@assets/MTT Image/MTT 34.jpg';
+import mtt35Image from '@assets/MTT Image/MTT 35.jpg';
+import mtt36Image from '@assets/MTT Image/MTT 36.jpg';
+import mtt37Image from '@assets/MTT Image/MTT 37.jpg';
+import mtt38Image from '@assets/MTT Image/MTT 38.jpg';
+import mtt39Image from '@assets/MTT Image/MTT 39.jpg';
+
+// MTT Audio files
+import mtt1Audio from '@assets/MTT Audio/MTT 1.wav';
+import mtt2Audio from '@assets/MTT Audio/MTT 2.wav';
+import mtt3Audio from '@assets/MTT Audio/MTT 3.wav';
+import mtt4Audio from '@assets/MTT Audio/MTT 4.wav';
+import mtt5Audio from '@assets/MTT Audio/MTT 5.wav';
+import mtt6Audio from '@assets/MTT Audio/MTT 6.wav';
+import mtt7Audio from '@assets/MTT Audio/MTT 7.wav';
+import mtt8Audio from '@assets/MTT Audio/MTT 8.wav';
+import mtt9Audio from '@assets/MTT Audio/MTT 9.wav';
+import mtt10Audio from '@assets/MTT Audio/MTT 10.wav';
+import mtt11Audio from '@assets/MTT Audio/MTT 11.wav';
+import mtt12Audio from '@assets/MTT Audio/MTT 12.wav';
+import mtt13Audio from '@assets/MTT Audio/MTT 13.wav';
+import mtt14Audio from '@assets/MTT Audio/MTT 14.wav';
+import mtt15Audio from '@assets/MTT Audio/MTT 15.wav';
+import mtt16Audio from '@assets/MTT Audio/MTT 16.wav';
+import mtt17Audio from '@assets/MTT Audio/MTT 17.wav';
+import mtt18Audio from '@assets/MTT Audio/MTT 18.wav';
+import mtt20Audio from '@assets/MTT Audio/MTT 20.wav';
+import mtt21Audio from '@assets/MTT Audio/MTT 21.wav';
+import mtt22Audio from '@assets/MTT Audio/MTT 22.wav';
+import mtt23Audio from '@assets/MTT Audio/MTT 23.wav';
+import mtt24Audio from '@assets/MTT Audio/MTT 24.wav';
+import mtt25Audio from '@assets/MTT Audio/MTT 25.wav';
+import mtt26Audio from '@assets/MTT Audio/MTT 26.wav';
+import mtt27Audio from '@assets/MTT Audio/MTT 27.wav';
+import mtt29Audio from '@assets/MTT Audio/MTT 29.wav';
+import mtt30Audio from '@assets/MTT Audio/MTT 30.wav';
+import mtt31Audio from '@assets/MTT Audio/MTT 31.wav';
+import mtt32Audio from '@assets/MTT Audio/MTT 32.wav';
+import mtt33Audio from '@assets/MTT Audio/MTT 33.wav';
+import mtt34Audio from '@assets/MTT Audio/MTT 34.wav';
+import mtt35Audio from '@assets/MTT Audio/MTT 35.wav';
+import mtt36Audio from '@assets/MTT Audio/MTT 36.wav';
+import mtt37Audio from '@assets/MTT Audio/MTT 37.wav';
+import mtt38Audio from '@assets/MTT Audio/MTT 38.wav';
+
 interface BookViewerProps {
   bookSlug: string;
   readingMode: ReadingMode;
 }
 
-// Audio URLs - all real uploaded audio files (pages 0-26)
-const audioUrls = [
-  page0Audio, page1Audio, page2Audio, page3Audio, page4Audio, page5Audio, page6Audio, page7Audio, page8Audio, page9Audio, page10Audio,
-  page11Audio, page12Audio, page13Audio, page14Audio, page15Audio, page16Audio, page17Audio, page18Audio, page19Audio, page20Audio,
-  page21Audio, page22Audio, page23Audio, page24Audio, page25Audio, page26Audio
-];
-
-// Map uploaded images to pages (pages 0-26)
-const pageImages = [
-  page0Image, page1Image, page2Image, page3Image, page4Image, page5Image, page6Image, page7Image, page8Image, page9Image, page10Image,
-  page11Image, page12Image, page13Image, page14Image, page15Image, page16Image, page17Image, page18Image, page19Image, page20Image,
-  page21Image, page22Image, page23Image, page24Image, page25Image, page26Image
-];
+// Book asset mappings
+const bookAssets = {
+  'good-to-go': {
+    images: [
+      page0Image, page1Image, page2Image, page3Image, page4Image, page5Image, page6Image, page7Image, page8Image, page9Image, page10Image,
+      page11Image, page12Image, page13Image, page14Image, page15Image, page16Image, page17Image, page18Image, page19Image, page20Image,
+      page21Image, page22Image, page23Image, page24Image, page25Image, page26Image
+    ],
+    audio: [
+      page0Audio, page1Audio, page2Audio, page3Audio, page4Audio, page5Audio, page6Audio, page7Audio, page8Audio, page9Audio, page10Audio,
+      page11Audio, page12Audio, page13Audio, page14Audio, page15Audio, page16Audio, page17Audio, page18Audio, page19Audio, page20Audio,
+      page21Audio, page22Audio, page23Audio, page24Audio, page25Audio, page26Audio
+    ]
+  },
+  'mtt': {
+    images: [
+      mtt1Image, mtt2Image, mtt3Image, mtt4Image, mtt5Image, mtt6Image, mtt7Image, mtt8Image, mtt9Image, mtt10Image,
+      mtt11Image, mtt12Image, mtt13Image, mtt14Image, mtt15Image, mtt16Image, mtt17Image, mtt18Image, mtt20Image,
+      mtt21Image, mtt22Image, mtt23Image, mtt24Image, mtt25Image, mtt26Image, mtt27Image, mtt28Image, mtt29Image, mtt30Image,
+      mtt31Image, mtt32Image, mtt33Image, mtt34Image, mtt35Image, mtt36Image, mtt37Image, mtt38Image, mtt39Image
+    ],
+    audio: [
+      mtt1Audio, mtt2Audio, mtt3Audio, mtt4Audio, mtt5Audio, mtt6Audio, mtt7Audio, mtt8Audio, mtt9Audio, mtt10Audio,
+      mtt11Audio, mtt12Audio, mtt13Audio, mtt14Audio, mtt15Audio, mtt16Audio, mtt17Audio, mtt18Audio, null, mtt20Audio,
+      mtt21Audio, mtt22Audio, mtt23Audio, mtt24Audio, mtt25Audio, mtt26Audio, mtt27Audio, null, mtt29Audio, mtt30Audio,
+      mtt31Audio, mtt32Audio, mtt33Audio, mtt34Audio, mtt35Audio, mtt36Audio, mtt37Audio, mtt38Audio
+    ]
+  }
+};
 
 export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const [currentPage, setCurrentPage] = useState(0);
@@ -107,7 +201,12 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
 
   const isLoading = bookLoading || pagesLoading;
   const currentPageData = pages[currentPage];
-  const currentAudioUrl = (readingMode === 'listen-and-read' && currentPageData) ? audioUrls[currentPage] : undefined;
+  // Get book assets based on slug
+  const currentBookAssets = bookAssets[bookSlug as keyof typeof bookAssets] || bookAssets['good-to-go'];
+  const pageImages = currentBookAssets.images;
+  const audioUrls = currentBookAssets.audio;
+  
+  const currentAudioUrl = (readingMode === 'listen-and-read' && currentPageData && audioUrls[currentPage]) ? audioUrls[currentPage] : undefined;
 
   // Audio hook
   const audioState = useAudio(currentAudioUrl);
