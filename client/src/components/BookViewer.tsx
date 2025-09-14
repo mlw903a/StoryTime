@@ -84,6 +84,7 @@ import mtt15Image from '@assets/MTT Image/MTT 15.jpg';
 import mtt16Image from '@assets/MTT Image/MTT 16.jpg';
 import mtt17Image from '@assets/MTT Image/MTT 17.jpg';
 import mtt18Image from '@assets/MTT Image/MTT 18.jpg';
+import mtt19Image from '@assets/MTT Image/MTT 19.jpg';
 import mtt20Image from '@assets/MTT Image/MTT 20.jpg';
 import mtt21Image from '@assets/MTT Image/MTT 21.jpg';
 import mtt22Image from '@assets/MTT Image/MTT 22.jpg';
@@ -94,7 +95,6 @@ import mtt26Image from '@assets/MTT Image/MTT 26.jpg';
 import mtt27Image from '@assets/MTT Image/MTT 27.jpg';
 import mtt28Image from '@assets/MTT Image/MTT 28.jpg';
 import mtt29Image from '@assets/MTT Image/MTT 29.jpg';
-import mtt30Image from '@assets/MTT Image/MTT 30.jpg';
 import mtt31Image from '@assets/MTT Image/MTT 31.jpg';
 import mtt32Image from '@assets/MTT Image/MTT 32.jpg';
 import mtt33Image from '@assets/MTT Image/MTT 33.jpg';
@@ -124,6 +124,7 @@ import mtt15Audio from '@assets/MTT Audio/MTT 15.wav';
 import mtt16Audio from '@assets/MTT Audio/MTT 16.wav';
 import mtt17Audio from '@assets/MTT Audio/MTT 17.wav';
 import mtt18Audio from '@assets/MTT Audio/MTT 18.wav';
+import mtt19Audio from '@assets/MTT Audio/MTT 19.wav';
 import mtt20Audio from '@assets/MTT Audio/MTT 20.wav';
 import mtt21Audio from '@assets/MTT Audio/MTT 21.wav';
 import mtt22Audio from '@assets/MTT Audio/MTT 22.wav';
@@ -133,7 +134,6 @@ import mtt25Audio from '@assets/MTT Audio/MTT 25.wav';
 import mtt26Audio from '@assets/MTT Audio/MTT 26.wav';
 import mtt27Audio from '@assets/MTT Audio/MTT 27.wav';
 import mtt29Audio from '@assets/MTT Audio/MTT 29.wav';
-import mtt30Audio from '@assets/MTT Audio/MTT 30.wav';
 import mtt31Audio from '@assets/MTT Audio/MTT 31.wav';
 import mtt32Audio from '@assets/MTT Audio/MTT 32.wav';
 import mtt33Audio from '@assets/MTT Audio/MTT 33.wav';
@@ -165,14 +165,14 @@ const bookAssets = {
   'mtt': {
     images: [
       mtt1Image, mtt2Image, mtt3Image, mtt4Image, mtt5Image, mtt6Image, mtt7Image, mtt8Image, mtt9Image, mtt10Image,
-      mtt11Image, mtt12Image, mtt13Image, mtt14Image, mtt15Image, mtt16Image, mtt17Image, mtt18Image, mtt20Image,
-      mtt21Image, mtt22Image, mtt23Image, mtt24Image, mtt25Image, mtt26Image, mtt27Image, mtt28Image, mtt29Image, mtt30Image,
+      mtt11Image, mtt12Image, mtt13Image, mtt14Image, mtt15Image, mtt16Image, mtt17Image, mtt18Image, mtt19Image, mtt20Image,
+      mtt21Image, mtt22Image, mtt23Image, mtt24Image, mtt25Image, mtt26Image, mtt27Image, mtt28Image, mtt29Image,
       mtt31Image, mtt32Image, mtt33Image, mtt34Image, mtt35Image, mtt36Image, mtt37Image, mtt38Image, mtt39Image
     ],
     audio: [
       mtt1Audio, mtt2Audio, mtt3Audio, mtt4Audio, mtt5Audio, mtt6Audio, mtt7Audio, mtt8Audio, mtt9Audio, mtt10Audio,
-      mtt11Audio, mtt12Audio, mtt13Audio, mtt14Audio, mtt15Audio, mtt16Audio, mtt17Audio, mtt18Audio, null, mtt20Audio,
-      mtt21Audio, mtt22Audio, mtt23Audio, mtt24Audio, mtt25Audio, mtt26Audio, mtt27Audio, null, mtt29Audio, mtt30Audio,
+      mtt11Audio, mtt12Audio, mtt13Audio, mtt14Audio, mtt15Audio, mtt16Audio, mtt17Audio, mtt18Audio, mtt19Audio, mtt20Audio,
+      mtt21Audio, mtt22Audio, mtt23Audio, mtt24Audio, mtt25Audio, mtt26Audio, mtt27Audio, null, mtt29Audio, null,
       mtt31Audio, mtt32Audio, mtt33Audio, mtt34Audio, mtt35Audio, mtt36Audio, mtt37Audio, mtt38Audio
     ]
   }
