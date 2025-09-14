@@ -12,14 +12,23 @@ function Home() {
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="text-center max-w-md">
         <h1 className="text-3xl font-bold mb-4 text-foreground">Kids Interactive Books</h1>
-        <p className="text-muted-foreground mb-6">Beautiful read-aloud children's books with interactive features</p>
-        <a 
-          href="/book/good-to-go/mode-select" 
-          className="inline-block bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors"
-          data-testid="link-good-to-go-book"
-        >
-          Read "Good to Go"
-        </a>
+        <p className="text-muted-foreground mb-8">Beautiful read-aloud children's books with interactive features</p>
+        <div className="space-y-4">
+          <a 
+            href="/book/good-to-go/mode-select" 
+            className="block bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+            data-testid="link-good-to-go-book"
+          >
+            Read "Good to Go"
+          </a>
+          <a 
+            href="/book/mtt/mode-select" 
+            className="block bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors"
+            data-testid="link-mtt-book"
+          >
+            Read "MTT"
+          </a>
+        </div>
       </div>
     </div>
   );
