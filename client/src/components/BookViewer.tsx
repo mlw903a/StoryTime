@@ -67,7 +67,7 @@ import page26Audio from '@assets/G2G Audio/G2G 26.wav';
 
 // MTT Images - using actual available files
 import mtt0QRImage from '@assets/MTT Image/MTT 0 QR.jpg';
-import mtt0TitleImage from '@assets/MTT Image/MTT 0 Title.jpg';
+import mtt1TitleImage from '@assets/MTT Image/MTT 1 Title.jpg';
 import mtt4and5Image from '@assets/MTT Image/MTT Spreads/MTT 4 and 5.jpg';
 import mtt6and7Image from '@assets/MTT Image/MTT Spreads/MTT 6 and 7.jpg';
 import mtt8and9Image from '@assets/MTT Image/MTT Spreads/MTT 8 and 9.jpg';
@@ -75,24 +75,24 @@ import mtt10and11Image from '@assets/MTT Image/MTT Spreads/MTT 10 and 11.jpg';
 import mtt12and13Image from '@assets/MTT Image/MTT Spreads/MTT 12 and 13.jpg';
 import mtt14and15Image from '@assets/MTT Image/MTT Spreads/MTT 14 and 15.jpg';
 import mtt16and17Image from '@assets/MTT Image/MTT Spreads/MTT 16 and 17.jpg';
-import spread18_19Image from '@assets/MTT Image/MTT Spreads/spread_18_19.jpg';
-import spread20_21Image from '@assets/MTT Image/MTT Spreads/spread_20_21.jpg';
-import spread22_23Image from '@assets/MTT Image/MTT Spreads/spread_22_23.jpg';
-import spread24_25Image from '@assets/MTT Image/MTT Spreads/spread_24_25.jpg';
-import spread26_27Image from '@assets/MTT Image/MTT Spreads/spread_26_27.jpg';
-import spread28_29Image from '@assets/MTT Image/MTT Spreads/spread_28_29.jpg';
-import spread30_31Image from '@assets/MTT Image/MTT Spreads/spread_30_31.jpg';
-import spread32_33Image from '@assets/MTT Image/MTT Spreads/spread_32_33.jpg';
-import spread34_35Image from '@assets/MTT Image/MTT Spreads/spread_34_35.jpg';
-import spread36_37Image from '@assets/MTT Image/MTT Spreads/spread_36_37.jpg';
-import spread38_39Image from '@assets/MTT Image/MTT Spreads/spread_38_39.jpg';
-import spread40_41Image from '@assets/MTT Image/MTT Spreads/spread_40_41.jpg';
-import mttGlossaryImage from '@assets/MTT Image/MTT Glossary.jpg';
-import mttInfoImage from '@assets/MTT Image/MTT Info.jpg';
+import mtt18and19Image from '@assets/MTT Image/MTT Spreads/MTT 18 and 19.jpg';
+import mtt20and21Image from '@assets/MTT Image/MTT Spreads/MTT 20 and 21.jpg';
+import mtt22and23Image from '@assets/MTT Image/MTT Spreads/MTT 22 and 23.jpg';
+import mtt24and25Image from '@assets/MTT Image/MTT Spreads/MTT 24 and 25.jpg';
+import mtt26and27Image from '@assets/MTT Image/MTT Spreads/MTT 26 and 27.jpg';
+import mtt28and29Image from '@assets/MTT Image/MTT Spreads/MTT 28 and 29.jpg';
+import mtt30and31Image from '@assets/MTT Image/MTT Spreads/MTT 30 and 31.jpg';
+import mtt32and33Image from '@assets/MTT Image/MTT Spreads/MTT 32 and 33.jpg';
+import mtt34and35Image from '@assets/MTT Image/MTT Spreads/MTT 34 and 35.jpg';
+import mtt36and37Image from '@assets/MTT Image/MTT Spreads/MTT 36 and 37.jpg';
+import mtt38and39Image from '@assets/MTT Image/MTT Spreads/MTT 38 and 39.jpg';
+import mtt40and41Image from '@assets/MTT Image/MTT Spreads/MTT 40 and 41.jpg';
+import mtt42GlossaryImage from '@assets/MTT Image/MTT 42 Glossary.jpg';
+import mtt43InfoImage from '@assets/MTT Image/MTT 43 Info.jpg';
 
 // MTT Audio files - using actual available files
-import mtt0PrologueAudio from '@assets/MTT Audio/MTT 0 Prologue.wav';
-import mtt0TitleAudio from '@assets/MTT Audio/MTT 0 Title.wav';
+import mtt1PrologueAudio from '@assets/MTT Audio/MTT 1 Prologue.wav';
+import mtt2TitleAudio from '@assets/MTT Audio/MTT 2 Title.wav';
 import mtt4Audio from '@assets/MTT Audio/MTT 4.wav';
 import mtt5Audio from '@assets/MTT Audio/MTT 5.wav';
 import mtt6Audio from '@assets/MTT Audio/MTT 6.wav';
@@ -152,17 +152,36 @@ const bookAssets = {
   },
   'mtt': {
     images: [
-      mtt0QRImage, mtt0TitleImage, mtt4and5Image, mtt6and7Image, mtt8and9Image, mtt10and11Image,
-      mtt12and13Image, mtt14and15Image, mtt16and17Image, spread18_19Image, spread20_21Image,
-      spread22_23Image, spread24_25Image, spread26_27Image, spread28_29Image, spread30_31Image,
-      spread32_33Image, spread34_35Image, spread36_37Image, spread38_39Image, spread40_41Image,
-      mttGlossaryImage, mttInfoImage
+      mtt0QRImage, mtt1TitleImage, mtt4and5Image, mtt6and7Image, mtt8and9Image, mtt10and11Image,
+      mtt12and13Image, mtt14and15Image, mtt16and17Image, mtt18and19Image, mtt20and21Image,
+      mtt22and23Image, mtt24and25Image, mtt26and27Image, mtt28and29Image, mtt30and31Image,
+      mtt32and33Image, mtt34and35Image, mtt36and37Image, mtt38and39Image, mtt40and41Image,
+      mtt42GlossaryImage, mtt43InfoImage
     ],
     audio: [
-      mtt0PrologueAudio, mtt0TitleAudio, mtt4Audio, mtt5Audio, mtt6Audio, mtt7Audio, mtt8Audio, mtt9Audio, mtt10Audio,
-      mtt11Audio, mtt12Audio, mtt13Audio, mtt14Audio, mtt15Audio, mtt16Audio, mtt17Audio, mtt18Audio, mtt19Audio, mtt20Audio,
-      mtt21Audio, mtt22Audio, mtt23Audio, mtt24Audio, mtt25Audio, mtt26Audio, mtt27Audio, mtt28Audio, mtt29Audio, mtt30Audio,
-      null, mtt32Audio, mtt33Audio, mtt34Audio, mtt35Audio, mtt36Audio, mtt37Audio, mtt38Audio, mtt39Audio, mtt40Audio, mtt41Audio
+      mtt1PrologueAudio,    // MTT 0 QR page
+      mtt2TitleAudio,       // MTT 1 Title page
+      mtt4Audio,            // MTT 4 and 5 spread
+      mtt6Audio,            // MTT 6 and 7 spread
+      mtt8Audio,            // MTT 8 and 9 spread
+      mtt10Audio,           // MTT 10 and 11 spread
+      mtt12Audio,           // MTT 12 and 13 spread
+      mtt14Audio,           // MTT 14 and 15 spread
+      mtt16Audio,           // MTT 16 and 17 spread
+      mtt18Audio,           // spread 18_19
+      mtt20Audio,           // spread 20_21
+      mtt22Audio,           // spread 22_23
+      mtt24Audio,           // spread 24_25
+      mtt26Audio,           // spread 26_27
+      mtt28Audio,           // spread 28_29
+      mtt30Audio,           // spread 30_31
+      mtt32Audio,           // spread 32_33
+      mtt34Audio,           // spread 34_35
+      mtt36Audio,           // spread 36_37
+      mtt38Audio,           // spread 38_39
+      mtt40Audio,           // spread 40_41
+      null,                 // MTT 42 Glossary (audio file has extension issues)
+      null                  // MTT 43 Info (no audio)
     ]
   }
 };
