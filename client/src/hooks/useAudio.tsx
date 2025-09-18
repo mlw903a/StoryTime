@@ -78,10 +78,15 @@ export function useAudio(audioUrl?: string) {
     };
   }, [audioUrl]);
 
-  const play = () => {
+  const play = async () => {
     if (audioRef.current) {
-      audioRef.current.play();
-      setState(prev => ({ ...prev, isPlaying: true }));
+      try {
+        await audioRef.current.play();
+        setState(prev => ({ ...prev, isPlaying: true }));
+      } catch (error) {
+        console.error('Failed to play audio:', error);
+        throw error;
+      }
     }
   };
 

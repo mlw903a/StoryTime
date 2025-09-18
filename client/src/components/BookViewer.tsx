@@ -90,46 +90,46 @@ import mtt40and41Image from '@assets/MTT Image/MTT Spreads/MTT 40 and 41.jpg';
 import mtt42GlossaryImage from '@assets/MTT Image/MTT 42 Glossary.jpg';
 import mtt43InfoImage from '@assets/MTT Image/MTT 43 Info.jpg';
 
-// MTT Audio files - using actual available files with ?url for raw file URLs
-import mtt1PrologueAudio from '@assets/MTT Audio/MTT 1 Prologue.wav?url';
-import mtt2TitleAudio from '@assets/MTT Audio/MTT 2 Title.wav?url';
-import mtt4Audio from '@assets/MTT Audio/MTT 4.wav?url';
-import mtt5Audio from '@assets/MTT Audio/MTT 5.wav?url';
-import mtt6Audio from '@assets/MTT Audio/MTT 6.wav?url';
-import mtt7Audio from '@assets/MTT Audio/MTT 7.wav?url';
-import mtt8Audio from '@assets/MTT Audio/MTT 8.wav?url';
-import mtt9Audio from '@assets/MTT Audio/MTT 9.wav?url';
-import mtt10Audio from '@assets/MTT Audio/MTT 10.wav?url';
-import mtt11Audio from '@assets/MTT Audio/MTT 11.wav?url';
-import mtt12Audio from '@assets/MTT Audio/MTT 12.wav?url';
-import mtt13Audio from '@assets/MTT Audio/MTT 13.wav?url';
-import mtt14Audio from '@assets/MTT Audio/MTT 14.wav?url';
-import mtt15Audio from '@assets/MTT Audio/MTT 15.wav?url';
-import mtt16Audio from '@assets/MTT Audio/MTT 16.wav?url';
-import mtt17Audio from '@assets/MTT Audio/MTT 17.wav?url';
-import mtt18Audio from '@assets/MTT Audio/MTT 18.wav?url';
-import mtt19Audio from '@assets/MTT Audio/MTT 19.wav?url';
-import mtt20Audio from '@assets/MTT Audio/MTT 20.wav?url';
-import mtt21Audio from '@assets/MTT Audio/MTT 21.wav?url';
-import mtt22Audio from '@assets/MTT Audio/MTT 22.wav?url';
-import mtt23Audio from '@assets/MTT Audio/MTT 23.wav?url';
-import mtt24Audio from '@assets/MTT Audio/MTT 24.wav?url';
-import mtt25Audio from '@assets/MTT Audio/MTT 25.wav?url';
-import mtt26Audio from '@assets/MTT Audio/MTT 26.wav?url';
-import mtt27Audio from '@assets/MTT Audio/MTT 27.wav?url';
-import mtt28Audio from '@assets/MTT Audio/MTT 28.wav?url';
-import mtt29Audio from '@assets/MTT Audio/MTT 29.wav?url';
-import mtt30Audio from '@assets/MTT Audio/MTT 30.wav?url';
-import mtt32Audio from '@assets/MTT Audio/MTT 32.wav?url';
-import mtt33Audio from '@assets/MTT Audio/MTT 33.wav?url';
-import mtt34Audio from '@assets/MTT Audio/MTT 34.wav?url';
-import mtt35Audio from '@assets/MTT Audio/MTT 35.wav?url';
-import mtt36Audio from '@assets/MTT Audio/MTT 36.wav?url';
-import mtt37Audio from '@assets/MTT Audio/MTT 37.wav?url';
-import mtt38Audio from '@assets/MTT Audio/MTT 38.wav?url';
-import mtt39Audio from '@assets/MTT Audio/MTT 39.wav?url';
-import mtt40Audio from '@assets/MTT Audio/MTT 40.wav?url';
-import mtt41Audio from '@assets/MTT Audio/MTT 41.wav?url';
+// MTT Audio files - using public directory paths for reliable web serving
+const mtt1PrologueAudio = '/audio/MTT Audio/MTT 1 Prologue.wav';
+const mtt2TitleAudio = '/audio/MTT Audio/MTT 2 Title.wav';
+const mtt4Audio = '/audio/MTT Audio/MTT 4.wav';
+const mtt5Audio = '/audio/MTT Audio/MTT 5.wav';
+const mtt6Audio = '/audio/MTT Audio/MTT 6.wav';
+const mtt7Audio = '/audio/MTT Audio/MTT 7.wav';
+const mtt8Audio = '/audio/MTT Audio/MTT 8.wav';
+const mtt9Audio = '/audio/MTT Audio/MTT 9.wav';
+const mtt10Audio = '/audio/MTT Audio/MTT 10.wav';
+const mtt11Audio = '/audio/MTT Audio/MTT 11.wav';
+const mtt12Audio = '/audio/MTT Audio/MTT 12.wav';
+const mtt13Audio = '/audio/MTT Audio/MTT 13.wav';
+const mtt14Audio = '/audio/MTT Audio/MTT 14.wav';
+const mtt15Audio = '/audio/MTT Audio/MTT 15.wav';
+const mtt16Audio = '/audio/MTT Audio/MTT 16.wav';
+const mtt17Audio = '/audio/MTT Audio/MTT 17.wav';
+const mtt18Audio = '/audio/MTT Audio/MTT 18.wav';
+const mtt19Audio = '/audio/MTT Audio/MTT 19.wav';
+const mtt20Audio = '/audio/MTT Audio/MTT 20.wav';
+const mtt21Audio = '/audio/MTT Audio/MTT 21.wav';
+const mtt22Audio = '/audio/MTT Audio/MTT 22.wav';
+const mtt23Audio = '/audio/MTT Audio/MTT 23.wav';
+const mtt24Audio = '/audio/MTT Audio/MTT 24.wav';
+const mtt25Audio = '/audio/MTT Audio/MTT 25.wav';
+const mtt26Audio = '/audio/MTT Audio/MTT 26.wav';
+const mtt27Audio = '/audio/MTT Audio/MTT 27.wav';
+const mtt28Audio = '/audio/MTT Audio/MTT 28.wav';
+const mtt29Audio = '/audio/MTT Audio/MTT 29.wav';
+const mtt30Audio = '/audio/MTT Audio/MTT 30.wav';
+const mtt32Audio = '/audio/MTT Audio/MTT 32.wav';
+const mtt33Audio = '/audio/MTT Audio/MTT 33.wav';
+const mtt34Audio = '/audio/MTT Audio/MTT 34.wav';
+const mtt35Audio = '/audio/MTT Audio/MTT 35.wav';
+const mtt36Audio = '/audio/MTT Audio/MTT 36.wav';
+const mtt37Audio = '/audio/MTT Audio/MTT 37.wav';
+const mtt38Audio = '/audio/MTT Audio/MTT 38.wav';
+const mtt39Audio = '/audio/MTT Audio/MTT 39.wav';
+const mtt40Audio = '/audio/MTT Audio/MTT 40.wav';
+const mtt41Audio = '/audio/MTT Audio/MTT 41.wav';
 
 interface BookViewerProps {
   bookSlug: string;
@@ -190,7 +190,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const [currentPage, setCurrentPage] = useState(0);
   const [controlsVisible, setControlsVisible] = useState(readingMode === 'read-by-myself');
   const [settingsVisible, setSettingsVisible] = useState(false);
-  const [autoAdvance, setAutoAdvance] = useState(readingMode === 'listen-and-read');
+  const [autoAdvance, setAutoAdvance] = useState(false);
   const [showText, setShowText] = useState(true);
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [lastInteraction, setLastInteraction] = useState(Date.now());
@@ -314,31 +314,57 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
 
   // Play again functionality for listen-and-read mode
   const playAgain = useCallback(() => {
+    console.log('🔊 PLAY AGAIN DEBUG:');
+    console.log('- currentAudioUrl:', currentAudioUrl);
+    console.log('- audioState:', audioState);
+    console.log('- readingMode:', readingMode);
+    
     if (currentAudioUrl) {
+      console.log('🔊 Attempting to play audio:', currentAudioUrl);
       audioState.seek(0);
-      audioState.play();
-      setAudioFinished(false);
+      audioState.play().then(() => {
+        console.log('🔊 Audio play successful');
+        setAudioFinished(false);
+      }).catch(error => {
+        console.error('🔊 Audio play failed:', error);
+      });
+    } else {
+      console.warn('🔊 No currentAudioUrl available for playback');
     }
-  }, [currentAudioUrl, audioState]);
+  }, [currentAudioUrl, audioState, readingMode]);
 
   // Switch between audio files for spreads with multiple audio
-  const switchAudio = useCallback((index: number) => {
+  const switchAudio = useCallback(async (index: number) => {
     if (Array.isArray(currentPageAudio) && index < currentPageAudio.length && currentPageAudio[index]) {
+      console.log('DEBUG AUDIO MAPPING:');
+      console.log('- currentPage (0-based):', currentPage);
+      console.log('- currentPageData:', currentPageData);
+      console.log('- currentPageAudio:', currentPageAudio);
+      console.log('- Switching to audio index:', index, 'URL:', currentPageAudio[index]);
       setCurrentAudioIndex(index);
       setAudioFinished(false);
       setHasPlayedOnThisPage(false);
     }
-  }, [currentPageAudio]);
+  }, [currentPageAudio, currentPage, currentPageData]);
 
   // Get audio labels for UI
   const getAudioLabel = useCallback((index: number) => {
     if (bookSlug === 'mtt' && Array.isArray(currentPageAudio) && currentPageAudio.length > 1) {
-      // For MTT spreads, show page numbers
-      const basePageNum = currentPage === 0 ? 0 : currentPage === 1 ? 1 : (currentPage - 2) * 2 + 4;
-      return index === 0 ? `Page ${basePageNum + index}` : `Page ${basePageNum + index}`;
+      // For MTT spreads, extract actual page numbers from the audio URLs
+      const leftAudio = currentPageAudio[0];
+      const rightAudio = currentPageAudio[1];
+      
+      // Extract page numbers from audio filenames (e.g., "MTT 4.wav" -> 4)
+      const leftPageMatch = leftAudio?.match(/MTT\s+(\d+)/);
+      const rightPageMatch = rightAudio?.match(/MTT\s+(\d+)/);
+      
+      const leftPageNum = leftPageMatch ? parseInt(leftPageMatch[1]) : 4;
+      const rightPageNum = rightPageMatch ? parseInt(rightPageMatch[1]) : 5;
+      
+      return index === 0 ? `Page ${leftPageNum}` : `Page ${rightPageNum}`;
     }
     return `Audio ${index + 1}`;
-  }, [bookSlug, currentPage, currentPageAudio]);
+  }, [bookSlug, currentPageAudio]);
 
   // Gesture handlers
   const { handleTouchStart, handleTouchEnd, handleTouchCancel } = useGestures({
