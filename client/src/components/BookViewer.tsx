@@ -90,46 +90,46 @@ import mtt40and41Image from '@assets/MTT Image/MTT Spreads/MTT 40 and 41.jpg';
 import mtt42GlossaryImage from '@assets/MTT Image/MTT 42 Glossary.jpg';
 import mtt43InfoImage from '@assets/MTT Image/MTT 43 Info.jpg';
 
-// MTT Audio files - using actual available files
-import mtt1PrologueAudio from '@assets/MTT Audio/MTT 1 Prologue.wav';
-import mtt2TitleAudio from '@assets/MTT Audio/MTT 2 Title.wav';
-import mtt4Audio from '@assets/MTT Audio/MTT 4.wav';
-import mtt5Audio from '@assets/MTT Audio/MTT 5.wav';
-import mtt6Audio from '@assets/MTT Audio/MTT 6.wav';
-import mtt7Audio from '@assets/MTT Audio/MTT 7.wav';
-import mtt8Audio from '@assets/MTT Audio/MTT 8.wav';
-import mtt9Audio from '@assets/MTT Audio/MTT 9.wav';
-import mtt10Audio from '@assets/MTT Audio/MTT 10.wav';
-import mtt11Audio from '@assets/MTT Audio/MTT 11.wav';
-import mtt12Audio from '@assets/MTT Audio/MTT 12.wav';
-import mtt13Audio from '@assets/MTT Audio/MTT 13.wav';
-import mtt14Audio from '@assets/MTT Audio/MTT 14.wav';
-import mtt15Audio from '@assets/MTT Audio/MTT 15.wav';
-import mtt16Audio from '@assets/MTT Audio/MTT 16.wav';
-import mtt17Audio from '@assets/MTT Audio/MTT 17.wav';
-import mtt18Audio from '@assets/MTT Audio/MTT 18.wav';
-import mtt19Audio from '@assets/MTT Audio/MTT 19.wav';
-import mtt20Audio from '@assets/MTT Audio/MTT 20.wav';
-import mtt21Audio from '@assets/MTT Audio/MTT 21.wav';
-import mtt22Audio from '@assets/MTT Audio/MTT 22.wav';
-import mtt23Audio from '@assets/MTT Audio/MTT 23.wav';
-import mtt24Audio from '@assets/MTT Audio/MTT 24.wav';
-import mtt25Audio from '@assets/MTT Audio/MTT 25.wav';
-import mtt26Audio from '@assets/MTT Audio/MTT 26.wav';
-import mtt27Audio from '@assets/MTT Audio/MTT 27.wav';
-import mtt28Audio from '@assets/MTT Audio/MTT 28.wav';
-import mtt29Audio from '@assets/MTT Audio/MTT 29.wav';
-import mtt30Audio from '@assets/MTT Audio/MTT 30.wav';
-import mtt32Audio from '@assets/MTT Audio/MTT 32.wav';
-import mtt33Audio from '@assets/MTT Audio/MTT 33.wav';
-import mtt34Audio from '@assets/MTT Audio/MTT 34.wav';
-import mtt35Audio from '@assets/MTT Audio/MTT 35.wav';
-import mtt36Audio from '@assets/MTT Audio/MTT 36.wav';
-import mtt37Audio from '@assets/MTT Audio/MTT 37.wav';
-import mtt38Audio from '@assets/MTT Audio/MTT 38.wav';
-import mtt39Audio from '@assets/MTT Audio/MTT 39.wav';
-import mtt40Audio from '@assets/MTT Audio/MTT 40.wav';
-import mtt41Audio from '@assets/MTT Audio/MTT 41.wav';
+// MTT Audio files - using actual available files with ?url for raw file URLs
+import mtt1PrologueAudio from '@assets/MTT Audio/MTT 1 Prologue.wav?url';
+import mtt2TitleAudio from '@assets/MTT Audio/MTT 2 Title.wav?url';
+import mtt4Audio from '@assets/MTT Audio/MTT 4.wav?url';
+import mtt5Audio from '@assets/MTT Audio/MTT 5.wav?url';
+import mtt6Audio from '@assets/MTT Audio/MTT 6.wav?url';
+import mtt7Audio from '@assets/MTT Audio/MTT 7.wav?url';
+import mtt8Audio from '@assets/MTT Audio/MTT 8.wav?url';
+import mtt9Audio from '@assets/MTT Audio/MTT 9.wav?url';
+import mtt10Audio from '@assets/MTT Audio/MTT 10.wav?url';
+import mtt11Audio from '@assets/MTT Audio/MTT 11.wav?url';
+import mtt12Audio from '@assets/MTT Audio/MTT 12.wav?url';
+import mtt13Audio from '@assets/MTT Audio/MTT 13.wav?url';
+import mtt14Audio from '@assets/MTT Audio/MTT 14.wav?url';
+import mtt15Audio from '@assets/MTT Audio/MTT 15.wav?url';
+import mtt16Audio from '@assets/MTT Audio/MTT 16.wav?url';
+import mtt17Audio from '@assets/MTT Audio/MTT 17.wav?url';
+import mtt18Audio from '@assets/MTT Audio/MTT 18.wav?url';
+import mtt19Audio from '@assets/MTT Audio/MTT 19.wav?url';
+import mtt20Audio from '@assets/MTT Audio/MTT 20.wav?url';
+import mtt21Audio from '@assets/MTT Audio/MTT 21.wav?url';
+import mtt22Audio from '@assets/MTT Audio/MTT 22.wav?url';
+import mtt23Audio from '@assets/MTT Audio/MTT 23.wav?url';
+import mtt24Audio from '@assets/MTT Audio/MTT 24.wav?url';
+import mtt25Audio from '@assets/MTT Audio/MTT 25.wav?url';
+import mtt26Audio from '@assets/MTT Audio/MTT 26.wav?url';
+import mtt27Audio from '@assets/MTT Audio/MTT 27.wav?url';
+import mtt28Audio from '@assets/MTT Audio/MTT 28.wav?url';
+import mtt29Audio from '@assets/MTT Audio/MTT 29.wav?url';
+import mtt30Audio from '@assets/MTT Audio/MTT 30.wav?url';
+import mtt32Audio from '@assets/MTT Audio/MTT 32.wav?url';
+import mtt33Audio from '@assets/MTT Audio/MTT 33.wav?url';
+import mtt34Audio from '@assets/MTT Audio/MTT 34.wav?url';
+import mtt35Audio from '@assets/MTT Audio/MTT 35.wav?url';
+import mtt36Audio from '@assets/MTT Audio/MTT 36.wav?url';
+import mtt37Audio from '@assets/MTT Audio/MTT 37.wav?url';
+import mtt38Audio from '@assets/MTT Audio/MTT 38.wav?url';
+import mtt39Audio from '@assets/MTT Audio/MTT 39.wav?url';
+import mtt40Audio from '@assets/MTT Audio/MTT 40.wav?url';
+import mtt41Audio from '@assets/MTT Audio/MTT 41.wav?url';
 
 interface BookViewerProps {
   bookSlug: string;
@@ -231,6 +231,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
 
   // Audio hook
   const audioState = useAudio(currentAudioUrl);
+  
 
   // Auto-hide controls (only for read-by-myself mode)
   useEffect(() => {
@@ -253,23 +254,27 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
     }
   }, [controlsVisible]);
 
-  // Auto-play audio when page changes in listen-and-read mode
+  // Auto-play audio when page changes or audio file switches in listen-and-read mode
   useEffect(() => {
     if (readingMode === 'listen-and-read' && currentAudioUrl && !hasPlayedOnThisPage) {
       // Small delay to ensure audio is ready
-      const timer = setTimeout(() => {
-        audioState.play();
-        setAudioFinished(false);
-        setHasPlayedOnThisPage(true);
+      const timer = setTimeout(async () => {
+        try {
+          await audioState.play();
+          setAudioFinished(false);
+          setHasPlayedOnThisPage(true);
+        } catch (error) {
+          // Auto-play failed (likely browser policy) - user can manually start
+        }
       }, 200);
 
       return () => clearTimeout(timer);
     }
-  }, [readingMode, currentPage, currentAudioUrl, hasPlayedOnThisPage]);
+  }, [readingMode, currentPage, currentAudioUrl, hasPlayedOnThisPage, currentAudioIndex]);
 
   // Track when audio finishes and handle auto-advance
   useEffect(() => {
-    if (readingMode === 'listen-and-read' && !audioState.isPlaying && audioState.progress === 1 && hasPlayedOnThisPage) {
+    if (readingMode === 'listen-and-read' && !audioState.isPlaying && hasPlayedOnThisPage && audioState.duration > 0) {
       setAudioFinished(true);
       
       if (autoAdvance && currentPage < pages.length - 1) {
@@ -278,7 +283,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         }, 1000);
       }
     }
-  }, [audioState.isPlaying, audioState.progress, autoAdvance, currentPage, pages.length, readingMode, hasPlayedOnThisPage]);
+  }, [audioState.isPlaying, audioState.duration, autoAdvance, currentPage, pages.length, readingMode, hasPlayedOnThisPage]);
 
   // Reset audio state when page changes
   useEffect(() => {
@@ -431,6 +436,23 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
             )}
           </div>
         </div>
+
+        {/* Manual play button for listen-and-read mode when audio is available but not playing */}
+        {readingMode === 'listen-and-read' && currentAudioUrl && !audioState.isPlaying && !audioFinished && (
+          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20">
+            <Button 
+              onClick={() => {
+                audioState.play();
+                setHasPlayedOnThisPage(true);
+              }}
+              size="lg"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+              data-testid="button-start-audio"
+            >
+              ▶ Start Audio
+            </Button>
+          </div>
+        )}
 
         {/* Control buttons for listen-and-read mode after audio finishes */}
         {readingMode === 'listen-and-read' && audioFinished && (
