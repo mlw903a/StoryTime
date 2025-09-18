@@ -65,50 +65,34 @@ import page24Audio from '@assets/G2G Audio/G2G 24.wav';
 import page25Audio from '@assets/G2G Audio/G2G 25.wav';
 import page26Audio from '@assets/G2G Audio/G2G 26.wav';
 
-// MTT Images - pages 1-39
-import mtt1Image from '@assets/MTT Image/MTT 1.jpg';
-import mtt2Image from '@assets/MTT Image/MTT 2.jpg';
-import mtt3Image from '@assets/MTT Image/MTT 3.jpg';
-import mtt4Image from '@assets/MTT Image/MTT 4.jpg';
-import mtt5Image from '@assets/MTT Image/MTT 5.jpg';
-import mtt6Image from '@assets/MTT Image/MTT 6.jpg';
-import mtt7Image from '@assets/MTT Image/MTT 7.jpg';
-import mtt8Image from '@assets/MTT Image/MTT 8.jpg';
-import mtt9Image from '@assets/MTT Image/MTT 9.jpg';
-import mtt10Image from '@assets/MTT Image/MTT 10.jpg';
-import mtt11Image from '@assets/MTT Image/MTT 11.jpg';
-import mtt12Image from '@assets/MTT Image/MTT 12.jpg';
-import mtt13Image from '@assets/MTT Image/MTT 13.jpg';
-import mtt14Image from '@assets/MTT Image/MTT 14.jpg';
-import mtt15Image from '@assets/MTT Image/MTT 15.jpg';
-import mtt16Image from '@assets/MTT Image/MTT 16.jpg';
-import mtt17Image from '@assets/MTT Image/MTT 17.jpg';
-import mtt18Image from '@assets/MTT Image/MTT 18.jpg';
-import mtt19Image from '@assets/MTT Image/MTT 19.jpg';
-import mtt20Image from '@assets/MTT Image/MTT 20.jpg';
-import mtt21Image from '@assets/MTT Image/MTT 21.jpg';
-import mtt22Image from '@assets/MTT Image/MTT 22.jpg';
-import mtt23Image from '@assets/MTT Image/MTT 23.jpg';
-import mtt24Image from '@assets/MTT Image/MTT 24.jpg';
-import mtt25Image from '@assets/MTT Image/MTT 25.jpg';
-import mtt26Image from '@assets/MTT Image/MTT 26.jpg';
-import mtt27Image from '@assets/MTT Image/MTT 27.jpg';
-import mtt28Image from '@assets/MTT Image/MTT 28.jpg';
-import mtt29Image from '@assets/MTT Image/MTT 29.jpg';
-import mtt30Image from '@assets/MTT Image/MTT 30.jpg';
-import mtt31Image from '@assets/MTT Image/MTT 31.jpg';
-import mtt32Image from '@assets/MTT Image/MTT 32.jpg';
-import mtt33Image from '@assets/MTT Image/MTT 33.jpg';
-import mtt34Image from '@assets/MTT Image/MTT 34.jpg';
-import mtt35Image from '@assets/MTT Image/MTT 35.jpg';
-import mtt36Image from '@assets/MTT Image/MTT 36.jpg';
-import mtt37Image from '@assets/MTT Image/MTT 37.jpg';
-import mtt38Image from '@assets/MTT Image/MTT 38.jpg';
+// MTT Images - using actual available files
+import mtt0QRImage from '@assets/MTT Image/MTT 0 QR.jpg';
+import mtt0TitleImage from '@assets/MTT Image/MTT 0 Title.jpg';
+import mtt4and5Image from '@assets/MTT Image/MTT Spreads/MTT 4 and 5.jpg';
+import mtt6and7Image from '@assets/MTT Image/MTT Spreads/MTT 6 and 7.jpg';
+import mtt8and9Image from '@assets/MTT Image/MTT Spreads/MTT 8 and 9.jpg';
+import mtt10and11Image from '@assets/MTT Image/MTT Spreads/MTT 10 and 11.jpg';
+import mtt12and13Image from '@assets/MTT Image/MTT Spreads/MTT 12 and 13.jpg';
+import mtt14and15Image from '@assets/MTT Image/MTT Spreads/MTT 14 and 15.jpg';
+import mtt16and17Image from '@assets/MTT Image/MTT Spreads/MTT 16 and 17.jpg';
+import spread18_19Image from '@assets/MTT Image/MTT Spreads/spread_18_19.jpg';
+import spread20_21Image from '@assets/MTT Image/MTT Spreads/spread_20_21.jpg';
+import spread22_23Image from '@assets/MTT Image/MTT Spreads/spread_22_23.jpg';
+import spread24_25Image from '@assets/MTT Image/MTT Spreads/spread_24_25.jpg';
+import spread26_27Image from '@assets/MTT Image/MTT Spreads/spread_26_27.jpg';
+import spread28_29Image from '@assets/MTT Image/MTT Spreads/spread_28_29.jpg';
+import spread30_31Image from '@assets/MTT Image/MTT Spreads/spread_30_31.jpg';
+import spread32_33Image from '@assets/MTT Image/MTT Spreads/spread_32_33.jpg';
+import spread34_35Image from '@assets/MTT Image/MTT Spreads/spread_34_35.jpg';
+import spread36_37Image from '@assets/MTT Image/MTT Spreads/spread_36_37.jpg';
+import spread38_39Image from '@assets/MTT Image/MTT Spreads/spread_38_39.jpg';
+import spread40_41Image from '@assets/MTT Image/MTT Spreads/spread_40_41.jpg';
+import mttGlossaryImage from '@assets/MTT Image/MTT Glossary.jpg';
+import mttInfoImage from '@assets/MTT Image/MTT Info.jpg';
 
-// MTT Audio files
-import mtt1Audio from '@assets/MTT Audio/MTT 1.wav';
-import mtt2Audio from '@assets/MTT Audio/MTT 2.wav';
-import mtt3Audio from '@assets/MTT Audio/MTT 3.wav';
+// MTT Audio files - using actual available files
+import mtt0PrologueAudio from '@assets/MTT Audio/MTT 0 Prologue.wav';
+import mtt0TitleAudio from '@assets/MTT Audio/MTT 0 Title.wav';
 import mtt4Audio from '@assets/MTT Audio/MTT 4.wav';
 import mtt5Audio from '@assets/MTT Audio/MTT 5.wav';
 import mtt6Audio from '@assets/MTT Audio/MTT 6.wav';
@@ -124,6 +108,7 @@ import mtt15Audio from '@assets/MTT Audio/MTT 15.wav';
 import mtt16Audio from '@assets/MTT Audio/MTT 16.wav';
 import mtt17Audio from '@assets/MTT Audio/MTT 17.wav';
 import mtt18Audio from '@assets/MTT Audio/MTT 18.wav';
+import mtt19Audio from '@assets/MTT Audio/MTT 19.wav';
 import mtt20Audio from '@assets/MTT Audio/MTT 20.wav';
 import mtt21Audio from '@assets/MTT Audio/MTT 21.wav';
 import mtt22Audio from '@assets/MTT Audio/MTT 22.wav';
@@ -132,9 +117,9 @@ import mtt24Audio from '@assets/MTT Audio/MTT 24.wav';
 import mtt25Audio from '@assets/MTT Audio/MTT 25.wav';
 import mtt26Audio from '@assets/MTT Audio/MTT 26.wav';
 import mtt27Audio from '@assets/MTT Audio/MTT 27.wav';
+import mtt28Audio from '@assets/MTT Audio/MTT 28.wav';
 import mtt29Audio from '@assets/MTT Audio/MTT 29.wav';
 import mtt30Audio from '@assets/MTT Audio/MTT 30.wav';
-import mtt31Audio from '@assets/MTT Audio/MTT 31.wav';
 import mtt32Audio from '@assets/MTT Audio/MTT 32.wav';
 import mtt33Audio from '@assets/MTT Audio/MTT 33.wav';
 import mtt34Audio from '@assets/MTT Audio/MTT 34.wav';
@@ -142,6 +127,9 @@ import mtt35Audio from '@assets/MTT Audio/MTT 35.wav';
 import mtt36Audio from '@assets/MTT Audio/MTT 36.wav';
 import mtt37Audio from '@assets/MTT Audio/MTT 37.wav';
 import mtt38Audio from '@assets/MTT Audio/MTT 38.wav';
+import mtt39Audio from '@assets/MTT Audio/MTT 39.wav';
+import mtt40Audio from '@assets/MTT Audio/MTT 40.wav';
+import mtt41Audio from '@assets/MTT Audio/MTT 41.wav';
 
 interface BookViewerProps {
   bookSlug: string;
@@ -164,16 +152,17 @@ const bookAssets = {
   },
   'mtt': {
     images: [
-      mtt1Image, mtt2Image, mtt3Image, mtt4Image, mtt5Image, mtt6Image, mtt7Image, mtt8Image, mtt9Image, mtt10Image,
-      mtt11Image, mtt12Image, mtt13Image, mtt14Image, mtt15Image, mtt16Image, mtt17Image, mtt18Image, mtt19Image, mtt20Image,
-      mtt21Image, mtt22Image, mtt23Image, mtt24Image, mtt25Image, mtt26Image, mtt27Image, mtt28Image, mtt29Image, mtt30Image,
-      mtt31Image, mtt32Image, mtt33Image, mtt34Image, mtt35Image, mtt36Image, mtt37Image, mtt38Image
+      mtt0QRImage, mtt0TitleImage, mtt4and5Image, mtt6and7Image, mtt8and9Image, mtt10and11Image,
+      mtt12and13Image, mtt14and15Image, mtt16and17Image, spread18_19Image, spread20_21Image,
+      spread22_23Image, spread24_25Image, spread26_27Image, spread28_29Image, spread30_31Image,
+      spread32_33Image, spread34_35Image, spread36_37Image, spread38_39Image, spread40_41Image,
+      mttGlossaryImage, mttInfoImage
     ],
     audio: [
-      mtt1Audio, mtt2Audio, mtt3Audio, mtt4Audio, mtt5Audio, mtt6Audio, mtt7Audio, mtt8Audio, mtt9Audio, mtt10Audio,
-      mtt11Audio, mtt12Audio, mtt13Audio, mtt14Audio, mtt15Audio, mtt16Audio, mtt17Audio, mtt18Audio, null, mtt20Audio,
-      mtt21Audio, mtt22Audio, mtt23Audio, mtt24Audio, mtt25Audio, mtt26Audio, mtt27Audio, null, mtt29Audio, mtt30Audio,
-      mtt31Audio, mtt32Audio, mtt33Audio, mtt34Audio, mtt35Audio, mtt36Audio, mtt37Audio, mtt38Audio
+      mtt0PrologueAudio, mtt0TitleAudio, mtt4Audio, mtt5Audio, mtt6Audio, mtt7Audio, mtt8Audio, mtt9Audio, mtt10Audio,
+      mtt11Audio, mtt12Audio, mtt13Audio, mtt14Audio, mtt15Audio, mtt16Audio, mtt17Audio, mtt18Audio, mtt19Audio, mtt20Audio,
+      mtt21Audio, mtt22Audio, mtt23Audio, mtt24Audio, mtt25Audio, mtt26Audio, mtt27Audio, mtt28Audio, mtt29Audio, mtt30Audio,
+      null, mtt32Audio, mtt33Audio, mtt34Audio, mtt35Audio, mtt36Audio, mtt37Audio, mtt38Audio, mtt39Audio, mtt40Audio, mtt41Audio
     ]
   }
 };
