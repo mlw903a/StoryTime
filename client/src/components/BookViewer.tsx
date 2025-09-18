@@ -159,29 +159,29 @@ const bookAssets = {
       mtt42GlossaryImage, mtt43InfoImage
     ],
     audio: [
-      mtt1PrologueAudio,    // MTT 0 QR page
-      mtt2TitleAudio,       // MTT 1 Title page
-      mtt4Audio,            // MTT 4 and 5 spread
-      mtt6Audio,            // MTT 6 and 7 spread
-      mtt8Audio,            // MTT 8 and 9 spread
-      mtt10Audio,           // MTT 10 and 11 spread
-      mtt12Audio,           // MTT 12 and 13 spread
-      mtt14Audio,           // MTT 14 and 15 spread
-      mtt16Audio,           // MTT 16 and 17 spread
-      mtt18Audio,           // spread 18_19
-      mtt20Audio,           // spread 20_21
-      mtt22Audio,           // spread 22_23
-      mtt24Audio,           // spread 24_25
-      mtt26Audio,           // spread 26_27
-      mtt28Audio,           // spread 28_29
-      mtt30Audio,           // spread 30_31
-      mtt32Audio,           // spread 32_33
-      mtt34Audio,           // spread 34_35
-      mtt36Audio,           // spread 36_37
-      mtt38Audio,           // spread 38_39
-      mtt40Audio,           // spread 40_41
-      null,                 // MTT 42 Glossary (audio file has extension issues)
-      null                  // MTT 43 Info (no audio)
+      [mtt1PrologueAudio],                    // MTT 0 QR page (single audio)
+      [mtt2TitleAudio],                       // MTT 1 Title page (single audio)
+      [mtt4Audio, mtt5Audio],                 // MTT 4 and 5 spread (two audio files)
+      [mtt6Audio, mtt7Audio],                 // MTT 6 and 7 spread (two audio files)
+      [mtt8Audio, mtt9Audio],                 // MTT 8 and 9 spread (two audio files)
+      [mtt10Audio, mtt11Audio],               // MTT 10 and 11 spread (two audio files)
+      [mtt12Audio, mtt13Audio],               // MTT 12 and 13 spread (two audio files)
+      [mtt14Audio, mtt15Audio],               // MTT 14 and 15 spread (two audio files)
+      [mtt16Audio, mtt17Audio],               // MTT 16 and 17 spread (two audio files)
+      [mtt18Audio, mtt19Audio],               // MTT 18 and 19 spread (two audio files)
+      [mtt20Audio, mtt21Audio],               // MTT 20 and 21 spread (two audio files)
+      [mtt22Audio, mtt23Audio],               // MTT 22 and 23 spread (two audio files)
+      [mtt24Audio, mtt25Audio],               // MTT 24 and 25 spread (two audio files)
+      [mtt26Audio, mtt27Audio],               // MTT 26 and 27 spread (two audio files)
+      [mtt28Audio, mtt29Audio],               // MTT 28 and 29 spread (two audio files)
+      [mtt30Audio, null],                     // MTT 30 and 31 spread (MTT 31 audio missing)
+      [mtt32Audio, mtt33Audio],               // MTT 32 and 33 spread (two audio files)
+      [mtt34Audio, mtt35Audio],               // MTT 34 and 35 spread (two audio files)
+      [mtt36Audio, mtt37Audio],               // MTT 36 and 37 spread (two audio files)
+      [mtt38Audio, mtt39Audio],               // MTT 38 and 39 spread (two audio files)
+      [mtt40Audio, mtt41Audio],               // MTT 40 and 41 spread (two audio files)
+      [null],                                 // MTT 42 Glossary (no audio)
+      [null]                                  // MTT 43 Info (no audio)
     ]
   }
 };
@@ -196,6 +196,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const [lastInteraction, setLastInteraction] = useState(Date.now());
   const [audioFinished, setAudioFinished] = useState(false);
   const [hasPlayedOnThisPage, setHasPlayedOnThisPage] = useState(false);
+  const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
 
   // Fetch book data
   const { data: book, isLoading: bookLoading } = useQuery<Book>({
@@ -214,7 +215,19 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const pageImages = currentBookAssets.images;
   const audioUrls = currentBookAssets.audio;
   
-  const currentAudioUrl = (readingMode === 'listen-and-read' && currentPageData && audioUrls[currentPage]) ? audioUrls[currentPage] : undefined;
+  // Handle multiple audio files per page/spread
+  const currentPageAudio = audioUrls[currentPage];
+  const hasMultipleAudio = Array.isArray(currentPageAudio) && currentPageAudio.length > 1;
+  const currentAudioUrl = (() => {
+    if (readingMode === 'listen-and-read' && currentPageData && currentPageAudio) {
+      if (Array.isArray(currentPageAudio)) {
+        const audioFile = currentPageAudio[currentAudioIndex] || currentPageAudio[0];
+        return audioFile || undefined;
+      }
+      return currentPageAudio || undefined;
+    }
+    return undefined;
+  })();
 
   // Audio hook
   const audioState = useAudio(currentAudioUrl);
@@ -271,6 +284,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   useEffect(() => {
     setAudioFinished(false);
     setHasPlayedOnThisPage(false);
+    setCurrentAudioIndex(0); // Reset to first audio file
   }, [currentPage]);
 
   // Page navigation
@@ -301,6 +315,25 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
       setAudioFinished(false);
     }
   }, [currentAudioUrl, audioState]);
+
+  // Switch between audio files for spreads with multiple audio
+  const switchAudio = useCallback((index: number) => {
+    if (Array.isArray(currentPageAudio) && index < currentPageAudio.length && currentPageAudio[index]) {
+      setCurrentAudioIndex(index);
+      setAudioFinished(false);
+      setHasPlayedOnThisPage(false);
+    }
+  }, [currentPageAudio]);
+
+  // Get audio labels for UI
+  const getAudioLabel = useCallback((index: number) => {
+    if (bookSlug === 'mtt' && Array.isArray(currentPageAudio) && currentPageAudio.length > 1) {
+      // For MTT spreads, show page numbers
+      const basePageNum = currentPage === 0 ? 0 : currentPage === 1 ? 1 : (currentPage - 2) * 2 + 4;
+      return index === 0 ? `Page ${basePageNum + index}` : `Page ${basePageNum + index}`;
+    }
+    return `Audio ${index + 1}`;
+  }, [bookSlug, currentPage, currentPageAudio]);
 
   // Gesture handlers
   const { handleTouchStart, handleTouchEnd, handleTouchCancel } = useGestures({
@@ -402,41 +435,65 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         {/* Control buttons for listen-and-read mode after audio finishes */}
         {readingMode === 'listen-and-read' && audioFinished && (
           <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20">
-            <div className="flex items-center gap-4 bg-background/95 backdrop-blur-sm p-4 rounded-2xl shadow-xl border">
-              {/* Previous Page Button */}
-              <Button 
-                onClick={prevPage}
-                size="lg"
-                variant="outline"
-                disabled={currentPage === 0}
-                className="shadow-lg disabled:opacity-50"
-                data-testid="button-prev-page"
-              >
-                ← Previous
-              </Button>
+            <div className="space-y-4">
+              {/* Audio Selection for spreads with multiple audio files */}
+              {hasMultipleAudio && Array.isArray(currentPageAudio) && (
+                <div className="flex items-center gap-2 bg-background/95 backdrop-blur-sm p-3 rounded-xl shadow-xl border">
+                  <span className="text-sm font-medium text-muted-foreground">Choose Audio:</span>
+                  {currentPageAudio.map((audio, index) => (
+                    audio && (
+                      <Button
+                        key={index}
+                        onClick={() => switchAudio(index)}
+                        size="sm"
+                        variant={currentAudioIndex === index ? "default" : "outline"}
+                        className="shadow-sm"
+                        data-testid={`button-audio-${index}`}
+                      >
+                        {getAudioLabel(index)}
+                      </Button>
+                    )
+                  ))}
+                </div>
+              )}
               
-              {/* Play Again Button */}
-              <Button 
-                onClick={playAgain}
-                size="lg"
-                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
-                data-testid="button-play-again"
-              >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Play Again
-              </Button>
-              
-              {/* Next Page Button */}
-              <Button 
-                onClick={nextPage}
-                size="lg"
-                variant="outline"
-                disabled={currentPage >= pages.length - 1}
-                className="shadow-lg disabled:opacity-50"
-                data-testid="button-next-page"
-              >
-                Next →
-              </Button>
+              {/* Main controls */}
+              <div className="flex items-center gap-4 bg-background/95 backdrop-blur-sm p-4 rounded-2xl shadow-xl border">
+                {/* Previous Page Button */}
+                <Button 
+                  onClick={prevPage}
+                  size="lg"
+                  variant="outline"
+                  disabled={currentPage === 0}
+                  className="shadow-lg disabled:opacity-50"
+                  data-testid="button-prev-page"
+                >
+                  ← Previous
+                </Button>
+                
+                {/* Play Again Button */}
+                <Button 
+                  onClick={playAgain}
+                  size="lg"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
+                  data-testid="button-play-again"
+                >
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Play Again
+                </Button>
+                
+                {/* Next Page Button */}
+                <Button 
+                  onClick={nextPage}
+                  size="lg"
+                  variant="outline"
+                  disabled={currentPage >= pages.length - 1}
+                  className="shadow-lg disabled:opacity-50"
+                  data-testid="button-next-page"
+                >
+                  Next →
+                </Button>
+              </div>
             </div>
           </div>
         )}
