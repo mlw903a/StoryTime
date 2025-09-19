@@ -3,13 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { Book, BookPage } from '@shared/schema';
 import { useAudio } from '@/hooks/useAudio';
 import { useGestures } from '@/hooks/useGestures';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { BookHeader } from './BookHeader';
 import { AudioControls } from './AudioControls';
 import { SettingsPanel } from './SettingsPanel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ReadingMode } from './ReadingModeSelector';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Play, Pause } from 'lucide-react';
 import page0Image from '@assets/G2G Image/G2G 0.jpg';
 import page1Image from '@assets/G2G Image/G2G 1.jpg';
 import page2Image from '@assets/G2G Image/G2G 2.jpg';
@@ -198,6 +199,9 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const [hasPlayedOnThisPage, setHasPlayedOnThisPage] = useState(false);
   const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
 
+  // Mobile detection
+  const isMobile = useIsMobile();
+
   // Fetch book data
   const { data: book, isLoading: bookLoading } = useQuery<Book>({
     queryKey: ['/api/books', bookSlug],
@@ -247,12 +251,36 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   }, [lastInteraction, readingMode]);
 
   // Handle interaction
-  const handleInteraction = useCallback(() => {
+  const handleInteraction = useCallback((event?: React.MouseEvent | React.TouchEvent) => {
     setLastInteraction(Date.now());
     if (!controlsVisible) {
       setControlsVisible(true);
     }
-  }, [controlsVisible]);
+    
+    // On mobile, tap center area to toggle audio play/pause when in listen-and-read mode
+    if (isMobile && readingMode === 'listen-and-read' && currentAudioUrl && event) {
+      const target = event.currentTarget as HTMLElement;
+      const rect = target.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const clientX = 'touches' in event ? event.touches[0]?.clientX : (event as React.MouseEvent).clientX;
+      const clientY = 'touches' in event ? event.touches[0]?.clientY : (event as React.MouseEvent).clientY;
+      
+      // Check if tap is within the center 50% of the screen area
+      const centerThreshold = 0.25; // 25% margin from each edge = 50% center area
+      const isInCenterX = Math.abs(clientX - centerX) < rect.width * centerThreshold;
+      const isInCenterY = Math.abs(clientY - centerY) < rect.height * centerThreshold;
+      
+      if (isInCenterX && isInCenterY) {
+        if (audioState.isPlaying) {
+          audioState.pause();
+        } else {
+          audioState.play();
+          setHasPlayedOnThisPage(true);
+        }
+      }
+    }
+  }, [controlsVisible, isMobile, readingMode, currentAudioUrl, audioState]);
 
   // Auto-play audio when page changes or audio file switches in listen-and-read mode
   useEffect(() => {
@@ -593,6 +621,35 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
           onToggleShowText={() => setShowText(!showText)}
           onPlaybackSpeedChange={setPlaybackSpeed}
         />
+      )}
+
+      {/* Small floating play/pause button - Always visible in listen-and-read mode when audio is available */}
+      {readingMode === 'listen-and-read' && currentAudioUrl && (
+        <div className="fixed bottom-4 right-4 z-30">
+          <Button
+            onClick={() => {
+              if (audioState.isPlaying) {
+                audioState.pause();
+              } else {
+                audioState.play();
+                setHasPlayedOnThisPage(true);
+              }
+            }}
+            size="icon"
+            className={`w-12 h-12 rounded-full shadow-lg transition-all duration-300 hover:scale-110 ${
+              audioState.isPlaying 
+                ? 'bg-red-500 hover:bg-red-600' 
+                : 'bg-green-500 hover:bg-green-600'
+            } text-white border-2 border-white/20`}
+            data-testid="button-floating-play-pause"
+          >
+            {audioState.isPlaying ? (
+              <Pause className="w-5 h-5" />
+            ) : (
+              <Play className="w-5 h-5 ml-0.5" />
+            )}
+          </Button>
+        </div>
       )}
     </div>
   );
