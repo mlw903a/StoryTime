@@ -438,7 +438,11 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
 
       {/* Main book content */}
       <div 
-        className="flex-1 relative overflow-hidden bg-background"
+        className={`flex-1 relative overflow-hidden bg-background transition-all duration-300 ${
+          controlsVisible || readingMode === 'listen-and-read' 
+            ? 'pt-20 sm:pt-16 landscape:pt-14' 
+            : 'pt-0'
+        }`}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchCancel}
