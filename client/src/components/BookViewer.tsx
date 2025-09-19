@@ -10,7 +10,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ReadingMode } from './ReadingModeSelector';
-import { RotateCcw, Play, Pause } from 'lucide-react';
+import { RotateCcw, Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react';
 import page0Image from '@assets/G2G Image/G2G 0.jpg';
 import page1Image from '@assets/G2G Image/G2G 1.jpg';
 import page2Image from '@assets/G2G Image/G2G 2.jpg';
@@ -389,9 +389,9 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
       const leftPageNum = leftPageMatch ? parseInt(leftPageMatch[1]) : 4;
       const rightPageNum = rightPageMatch ? parseInt(rightPageMatch[1]) : 5;
       
-      return index === 0 ? `Page ${leftPageNum}` : `Page ${rightPageNum}`;
+      return index === 0 ? leftPageNum.toString() : rightPageNum.toString();
     }
-    return `Audio ${index + 1}`;
+    return (index + 1).toString();
   }, [bookSlug, currentPageAudio]);
 
   // Gesture handlers
@@ -548,7 +548,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
                   className="shadow-lg disabled:opacity-50"
                   data-testid="button-prev-page"
                 >
-                  ← Previous
+                  <ChevronLeft className="w-5 h-5" />
                 </Button>
                 
                 {/* Play Again Button */}
@@ -558,8 +558,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
                   className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
                   data-testid="button-play-again"
                 >
-                  <RotateCcw className="w-4 h-4 mr-2" />
-                  Play Again
+                  <RotateCcw className="w-5 h-5" />
                 </Button>
                 
                 {/* Next Page Button */}
@@ -571,7 +570,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
                   className="shadow-lg disabled:opacity-50"
                   data-testid="button-next-page"
                 >
-                  Next →
+                  <ChevronRight className="w-5 h-5" />
                 </Button>
               </div>
             </div>
