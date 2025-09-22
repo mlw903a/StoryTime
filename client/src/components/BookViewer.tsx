@@ -236,6 +236,37 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
 
   // Mobile detection
   const isMobile = useIsMobile();
+  
+  // Landscape orientation detection
+  const [isLandscape, setIsLandscape] = useState(false);
+  
+  useEffect(() => {
+    const checkOrientation = () => {
+      setIsLandscape(window.innerWidth > window.innerHeight);
+    };
+    
+    checkOrientation();
+    window.addEventListener('resize', checkOrientation);
+    window.addEventListener('orientationchange', checkOrientation);
+    
+    return () => {
+      window.removeEventListener('resize', checkOrientation);
+      window.removeEventListener('orientationchange', checkOrientation);
+    };
+  }, []);
+  
+  // Detect if current page is a spread (has multiple content areas)
+  const isSpread = (() => {
+    if (bookSlug === 'mtt') {
+      // MTT spreads start from page 2 (index 2: MTT 4&5)
+      return currentPage >= 2 && currentPage <= 20; // Up to MTT 40&41
+    }
+    if (bookSlug === 'here') {
+      // Here spreads start from page 4 (index 4: H 4-5)
+      return currentPage >= 4 && currentPage <= 22; // Up to H 40-41
+    }
+    return false;
+  })();
 
   // Fetch book data
   const { data: book, isLoading: bookLoading } = useQuery<Book>({
@@ -515,16 +546,34 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         data-testid="book-content"
       >
         {/* Book page */}
-        <div className="relative w-full h-full flex items-center justify-center p-2">
-          <div className="w-full h-full max-w-none bg-card rounded-xl shadow-2xl overflow-hidden">
+        <div className={`relative w-full h-full flex items-center justify-center ${
+          isSpread && isLandscape ? 'p-1' : 'p-2'
+        }`}>
+          <div className={`w-full h-full max-w-none bg-card overflow-hidden ${
+            isSpread && isLandscape 
+              ? 'rounded-lg shadow-lg' 
+              : 'rounded-xl shadow-2xl'
+          }`}>
             {currentPageData && pageImages[currentPage] ? (
               <img 
                 key={currentPage}
                 src={pageImages[currentPage]}
                 alt={currentPageData.altText || `Page ${currentPage}`}
-                className="w-full h-full object-contain"
+                className={`w-full h-full ${
+                  isSpread && isLandscape 
+                    ? 'object-cover' // Use cover for spreads in landscape to maximize text size
+                    : 'object-contain' // Keep contain for single pages and portrait
+                }`}
                 data-testid={`img-page-${currentPage}`}
-                style={{ userSelect: 'none', WebkitUserDrag: 'none' } as React.CSSProperties}
+                style={{ 
+                  userSelect: 'none', 
+                  WebkitUserDrag: 'none',
+                  // For landscape spreads, optimize for readability
+                  ...(isSpread && isLandscape && {
+                    objectPosition: 'center center',
+                    minHeight: '100%'
+                  })
+                } as React.CSSProperties}
               />
             ) : (
               <Skeleton className="w-full h-full" />
