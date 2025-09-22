@@ -489,20 +489,22 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   return (
     <div className="relative h-screen w-full flex flex-col bg-background overflow-hidden">
       
-      {/* Header */}
-      <BookHeader
-        title={book.title}
-        currentPage={currentPage + 1}
-        totalPages={pages.length}
-        onBack={() => window.history.back()}
-        onSettings={readingMode === 'read-by-myself' ? () => setSettingsVisible(true) : undefined}
-        visible={controlsVisible || readingMode === 'listen-and-read'}
-      />
+      {/* Header - Hidden for Here book */}
+      {bookSlug !== 'here' && (
+        <BookHeader
+          title={book.title}
+          currentPage={currentPage + 1}
+          totalPages={pages.length}
+          onBack={() => window.history.back()}
+          onSettings={readingMode === 'read-by-myself' ? () => setSettingsVisible(true) : undefined}
+          visible={controlsVisible || readingMode === 'listen-and-read'}
+        />
+      )}
 
       {/* Main book content */}
       <div 
         className={`flex-1 relative overflow-hidden bg-background transition-all duration-300 ${
-          controlsVisible || readingMode === 'listen-and-read' 
+          bookSlug !== 'here' && (controlsVisible || readingMode === 'listen-and-read') 
             ? 'pt-20 sm:pt-16 landscape:pt-14' 
             : 'pt-0'
         }`}
@@ -625,8 +627,8 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         />
       </div>
 
-      {/* Audio Controls - Only show for read-by-myself mode */}
-      {readingMode === 'read-by-myself' && (
+      {/* Audio Controls - Hidden for Here book */}
+      {readingMode === 'read-by-myself' && bookSlug !== 'here' && (
         <AudioControls
           audioState={audioState}
           currentPage={currentPage + 1}
@@ -643,8 +645,8 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         />
       )}
 
-      {/* Settings Panel - Only show for read-by-myself mode */}
-      {readingMode === 'read-by-myself' && (
+      {/* Settings Panel - Hidden for Here book */}
+      {readingMode === 'read-by-myself' && bookSlug !== 'here' && (
         <SettingsPanel
           visible={settingsVisible}
           autoAdvance={autoAdvance}
