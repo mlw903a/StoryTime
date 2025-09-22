@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ReadingMode } from './ReadingModeSelector';
 import { RotateCcw, Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react';
+import { PageTurnViewer } from './PageTurnViewer';
 import page0Image from '@assets/G2G Image/G2G 0.jpg';
 import page1Image from '@assets/G2G Image/G2G 1.jpg';
 import page2Image from '@assets/G2G Image/G2G 2.jpg';
@@ -284,6 +285,12 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const currentBookAssets = bookAssets[bookSlug as keyof typeof bookAssets] || bookAssets['good-to-go'];
   const pageImages = currentBookAssets.images;
   const audioUrls = currentBookAssets.audio;
+  
+  // Prepare page data for PageTurnViewer
+  const pageDataForViewer = pages.map((page, index) => ({
+    image: pageImages[index] || '',
+    altText: page.altText || `Page ${index + 1}`
+  }));
   
   // Handle multiple audio files per page/spread
   const currentPageAudio = audioUrls[currentPage];
@@ -560,41 +567,15 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         onClick={handleInteraction}
         data-testid="book-content"
       >
-        {/* Book page */}
-        <div className={`relative w-full h-full flex items-center justify-center ${
-          isSpread && isLandscape ? 'p-1' : 'p-2'
-        }`}>
-          <div className={`w-full h-full max-w-none bg-card overflow-hidden ${
-            isSpread && isLandscape 
-              ? 'rounded-lg shadow-lg' 
-              : 'rounded-xl shadow-2xl'
-          }`}>
-            {currentPageData && pageImages[currentPage] ? (
-              <img 
-                key={currentPage}
-                src={pageImages[currentPage]}
-                alt={currentPageData.altText || `Page ${currentPage}`}
-                className={`w-full h-full ${
-                  isSpread && isLandscape 
-                    ? 'object-cover' // Use cover for spreads in landscape to maximize text size
-                    : 'object-contain' // Keep contain for single pages and portrait
-                }`}
-                data-testid={`img-page-${currentPage}`}
-                style={{ 
-                  userSelect: 'none', 
-                  WebkitUserDrag: 'none',
-                  // For landscape spreads, optimize for readability
-                  ...(isSpread && isLandscape && {
-                    objectPosition: 'center center',
-                    minHeight: '100%'
-                  })
-                } as React.CSSProperties}
-              />
-            ) : (
-              <Skeleton className="w-full h-full" />
-            )}
-          </div>
-        </div>
+        {/* Book page with page turning animation */}
+        <PageTurnViewer
+          pages={pageDataForViewer}
+          currentPage={currentPage}
+          onPageChange={goToPage}
+          isSpread={isSpread}
+          isLandscape={isLandscape}
+          className="w-full h-full"
+        />
 
         {/* Manual play button for listen-and-read mode when audio is available but not playing */}
         {readingMode === 'listen-and-read' && currentAudioUrl && !audioState.isPlaying && !audioFinished && (
