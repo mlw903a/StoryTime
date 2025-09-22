@@ -234,6 +234,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const [audioFinished, setAudioFinished] = useState(false);
   const [hasPlayedOnThisPage, setHasPlayedOnThisPage] = useState(false);
   const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
+  const [animationTrigger, setAnimationTrigger] = useState<{ direction: 'next' | 'prev'; timestamp: number } | null>(null);
 
   // Mobile detection
   const isMobile = useIsMobile();
@@ -406,12 +407,24 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   }, [pages.length, audioState, readingMode]);
 
   const prevPage = useCallback(() => {
-    goToPage(currentPage - 1);
+    if (currentPage > 0) {
+      setAnimationTrigger({ direction: 'prev', timestamp: Date.now() });
+      // Delay the actual page change to allow animation to start
+      setTimeout(() => {
+        goToPage(currentPage - 1);
+      }, 100);
+    }
   }, [currentPage, goToPage]);
 
   const nextPage = useCallback(() => {
-    goToPage(currentPage + 1);
-  }, [currentPage, goToPage]);
+    if (currentPage < pages.length - 1) {
+      setAnimationTrigger({ direction: 'next', timestamp: Date.now() });
+      // Delay the actual page change to allow animation to start
+      setTimeout(() => {
+        goToPage(currentPage + 1);
+      }, 100);
+    }
+  }, [currentPage, goToPage, pages.length]);
 
   // Play again functionality for listen-and-read mode
   const playAgain = useCallback(() => {
@@ -575,6 +588,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
           isSpread={isSpread}
           isLandscape={isLandscape}
           className="w-full h-full"
+          triggerAnimation={animationTrigger}
         />
 
         {/* Manual play button for listen-and-read mode when audio is available but not playing */}

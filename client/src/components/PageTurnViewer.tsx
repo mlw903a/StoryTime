@@ -13,6 +13,7 @@ interface PageTurnViewerProps {
   isSpread?: boolean;
   isLandscape?: boolean;
   className?: string;
+  triggerAnimation?: { direction: 'next' | 'prev'; timestamp: number } | null;
 }
 
 export function PageTurnViewer({
@@ -21,32 +22,27 @@ export function PageTurnViewer({
   onPageChange,
   isSpread = false,
   isLandscape = false,
-  className = ""
+  className = "",
+  triggerAnimation = null
 }: PageTurnViewerProps) {
   const [isAnimating, setIsAnimating] = useState(false);
   const [animationDirection, setAnimationDirection] = useState<'forward' | 'backward'>('forward');
   const bookRef = useRef<HTMLDivElement>(null);
+  const [lastTrigger, setLastTrigger] = useState<number>(0);
 
-  const handlePageTurn = (direction: 'next' | 'prev') => {
-    if (isAnimating) return;
-    
-    setIsAnimating(true);
-    setAnimationDirection(direction === 'next' ? 'forward' : 'backward');
-    
-    // Trigger page change after animation starts
-    setTimeout(() => {
-      if (direction === 'next' && currentPage < pages.length - 1) {
-        onPageChange(currentPage + 1);
-      } else if (direction === 'prev' && currentPage > 0) {
-        onPageChange(currentPage - 1);
-      }
-    }, 150); // Start page change mid-animation
-    
-    // Reset animation state
-    setTimeout(() => {
-      setIsAnimating(false);
-    }, 600); // Match CSS animation duration
-  };
+  // React to external animation triggers
+  useEffect(() => {
+    if (triggerAnimation && triggerAnimation.timestamp !== lastTrigger && !isAnimating) {
+      setLastTrigger(triggerAnimation.timestamp);
+      setIsAnimating(true);
+      setAnimationDirection(triggerAnimation.direction === 'next' ? 'forward' : 'backward');
+      
+      // Reset animation state after duration
+      setTimeout(() => {
+        setIsAnimating(false);
+      }, 600); // Match CSS animation duration
+    }
+  }, [triggerAnimation, lastTrigger, isAnimating]);
 
   const currentPageData = pages[currentPage];
   const nextPageData = pages[currentPage + 1];
@@ -150,17 +146,6 @@ export function PageTurnViewer({
           </div>
         )}
 
-        {/* Invisible navigation areas */}
-        <div 
-          className="absolute left-0 top-0 w-1/3 h-full cursor-pointer z-10"
-          onClick={() => handlePageTurn('prev')}
-          data-testid="page-turn-prev-area"
-        />
-        <div 
-          className="absolute right-0 top-0 w-1/3 h-full cursor-pointer z-10"
-          onClick={() => handlePageTurn('next')}
-          data-testid="page-turn-next-area"
-        />
       </div>
 
     </div>
