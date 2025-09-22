@@ -532,6 +532,21 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         />
       )}
 
+      {/* Simple back button for Here book only */}
+      {bookSlug === 'here' && (
+        <div className="absolute top-4 left-4 z-30">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => window.history.back()}
+            className="w-10 h-10 rounded-full bg-white/90 shadow-lg hover:scale-105 transition-transform backdrop-blur-sm"
+            data-testid="button-back-here"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </Button>
+        </div>
+      )}
+
       {/* Main book content */}
       <div 
         className={`flex-1 relative overflow-hidden bg-background transition-all duration-300 ${
