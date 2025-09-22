@@ -534,7 +534,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
 
       {/* Simple back button for Here book only */}
       {bookSlug === 'here' && (
-        <div className="absolute top-4 left-4 z-30">
+        <div className="absolute top-4 right-4 z-30">
           <Button
             variant="outline"
             size="icon"
