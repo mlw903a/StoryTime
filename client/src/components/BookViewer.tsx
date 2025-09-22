@@ -359,7 +359,8 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   // Auto-play audio when page changes or audio file switches in listen-and-read mode
   useEffect(() => {
     if (readingMode === 'listen-and-read' && currentAudioUrl && !hasPlayedOnThisPage) {
-      // Small delay to ensure audio is ready
+      // Wait for page turn animation to complete before starting audio
+      // Animation duration is 600ms, add small buffer for smooth experience
       const timer = setTimeout(async () => {
         try {
           await audioState.play();
@@ -368,24 +369,11 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         } catch (error) {
           // Auto-play failed (likely browser policy) - user can manually start
         }
-      }, 200);
+      }, 700); // 600ms animation + 100ms buffer
 
       return () => clearTimeout(timer);
     }
   }, [readingMode, currentPage, currentAudioUrl, hasPlayedOnThisPage, currentAudioIndex]);
-
-  // Track when audio finishes and handle auto-advance
-  useEffect(() => {
-    if (readingMode === 'listen-and-read' && !audioState.isPlaying && hasPlayedOnThisPage && audioState.duration > 0) {
-      setAudioFinished(true);
-      
-      if (autoAdvance && currentPage < pages.length - 1) {
-        setTimeout(() => {
-          setCurrentPage(prev => prev + 1);
-        }, 1000);
-      }
-    }
-  }, [audioState.isPlaying, audioState.duration, autoAdvance, currentPage, pages.length, readingMode, hasPlayedOnThisPage]);
 
   // Reset audio state when page changes
   useEffect(() => {
@@ -409,22 +397,36 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const prevPage = useCallback(() => {
     if (currentPage > 0) {
       setAnimationTrigger({ direction: 'prev', timestamp: Date.now() });
-      // Delay the actual page change to allow animation to start
+      // Change page at animation midpoint for smooth visual transition
       setTimeout(() => {
         goToPage(currentPage - 1);
-      }, 100);
+      }, 300); // 300ms = midpoint of 600ms animation
     }
   }, [currentPage, goToPage]);
 
   const nextPage = useCallback(() => {
     if (currentPage < pages.length - 1) {
       setAnimationTrigger({ direction: 'next', timestamp: Date.now() });
-      // Delay the actual page change to allow animation to start
+      // Change page at animation midpoint for smooth visual transition
       setTimeout(() => {
         goToPage(currentPage + 1);
-      }, 100);
+      }, 300); // 300ms = midpoint of 600ms animation
     }
   }, [currentPage, goToPage, pages.length]);
+
+  // Track when audio finishes and handle auto-advance
+  useEffect(() => {
+    if (readingMode === 'listen-and-read' && !audioState.isPlaying && hasPlayedOnThisPage && audioState.duration > 0) {
+      setAudioFinished(true);
+      
+      if (autoAdvance && currentPage < pages.length - 1) {
+        setTimeout(() => {
+          // Use nextPage to ensure consistent page turn animation
+          nextPage();
+        }, 1000);
+      }
+    }
+  }, [audioState.isPlaying, audioState.duration, autoAdvance, currentPage, pages.length, readingMode, hasPlayedOnThisPage, nextPage]);
 
   // Play again functionality for listen-and-read mode
   const playAgain = useCallback(() => {

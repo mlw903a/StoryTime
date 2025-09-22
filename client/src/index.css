@@ -241,6 +241,10 @@
     animation-duration: 600ms;
     animation-timing-function: cubic-bezier(0.645, 0.045, 0.355, 1);
     animation-fill-mode: forwards;
+    /* Mobile performance optimizations */
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
 
   .turn-forward {
@@ -297,6 +301,20 @@
     100% {
       transform: rotateY(0deg);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  /* Respect reduced motion preferences for accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    .page-turn-animation {
+      animation-duration: 150ms;
+      animation-name: none;
+      transition: opacity 150ms ease-in-out;
+    }
+    
+    .turn-forward,
+    .turn-backward {
+      animation-name: none;
     }
   }
 }
