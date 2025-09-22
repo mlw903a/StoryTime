@@ -98,3 +98,29 @@ export const mttPages: BookPage[] = Array.from({ length: 38 }, (_, i) => ({
   text: `My Tiny Tiger story text for page ${i + 1}`,
   altText: `My Tiny Tiger story page ${i + 1}`
 }));
+
+// Static data for Here book
+export const hereBook: Book = {
+  id: "here-1",
+  title: "Here",
+  slug: "here",
+  description: "A beautiful visual story",
+  ageRange: "3-8 years",
+  totalPages: 23,
+  coverImage: "/images/here-cover.jpg",
+  settings: {
+    autoAdvance: false,
+    showText: true,
+    playbackSpeed: 1.0
+  }
+};
+
+export const herePages: BookPage[] = Array.from({ length: 23 }, (_, i) => ({
+  id: `here-page-${i}`,
+  bookId: "here-1",
+  pageNumber: i,
+  imageUrl: `/images/here-page-${i}.jpg`,
+  audioUrl: null, // No audio for this book
+  text: null,
+  altText: `Here story page ${i}`
+}));

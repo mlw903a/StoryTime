@@ -1,4 +1,4 @@
-import { type Book, type BookPage, type InsertBook, type InsertBookPage, goodToGoBook, goodToGoPages, mttBook, mttPages } from "@shared/schema";
+import { type Book, type BookPage, type InsertBook, type InsertBookPage, goodToGoBook, goodToGoPages, mttBook, mttPages, hereBook, herePages } from "@shared/schema";
 
 export interface IStorage {
   getBook(id: string): Promise<Book | undefined>;
@@ -23,6 +23,9 @@ export class MemStorage implements IStorage {
     
     this.books.set(mttBook.id, mttBook);
     this.bookPages.set(mttBook.id, mttPages);
+    
+    this.books.set(hereBook.id, hereBook);
+    this.bookPages.set(hereBook.id, herePages);
   }
 
   async getBook(id: string): Promise<Book | undefined> {

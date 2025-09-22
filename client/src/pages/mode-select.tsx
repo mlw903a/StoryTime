@@ -44,6 +44,7 @@ export default function ModeSelect() {
   return (
     <ReadingModeSelector 
       bookTitle={book.title}
+      bookSlug={slug}
       onModeSelect={handleModeSelect}
     />
   );

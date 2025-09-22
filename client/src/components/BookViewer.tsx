@@ -91,6 +91,31 @@ import mtt40and41Image from '@assets/MTT Image/MTT Spreads/MTT 40 and 41.jpg';
 import mtt42GlossaryImage from '@assets/MTT Image/MTT 42 Glossary.jpg';
 import mtt43InfoImage from '@assets/MTT Image/MTT 43 Info.jpg';
 
+// Here Images
+import here0CoverImage from '@assets/H Image/H 0 C.jpg';
+import here1Image from '@assets/H Image/H 1.jpg';
+import here2Image from '@assets/H Image/H 2.jpg';
+import here3Image from '@assets/H Image/H 3.jpg';
+import here4and5Image from '@assets/H Image/H 4-5.jpg';
+import here6and7Image from '@assets/H Image/H 6-7.jpg';
+import here8and9Image from '@assets/H Image/H 8-9.jpg';
+import here10and11Image from '@assets/H Image/H 10-11.jpg';
+import here12and13Image from '@assets/H Image/H 12-13.jpg';
+import here14and15Image from '@assets/H Image/H 14-15.jpg';
+import here16and17Image from '@assets/H Image/H 16-17.jpg';
+import here18and19Image from '@assets/H Image/H 18-19.jpg';
+import here20and21Image from '@assets/H Image/H 20-21.jpg';
+import here22and23Image from '@assets/H Image/H 22-23.jpg';
+import here24and25Image from '@assets/H Image/H 24-25.jpg';
+import here26and27Image from '@assets/H Image/H 26-27.jpg';
+import here28and29Image from '@assets/H Image/H 28-29.jpg';
+import here30and31Image from '@assets/H Image/H 30-31.jpg';
+import here32and33Image from '@assets/H Image/H 32-33.jpg';
+import here34and35Image from '@assets/H Image/H 34-35.jpg';
+import here36and37Image from '@assets/H Image/H 36-37.jpg';
+import here38and39Image from '@assets/H Image/H 38-39.jpg';
+import here40and41Image from '@assets/H Image/H 40-41.jpg';
+
 // MTT Audio files - using public directory paths for reliable web serving
 const mtt1PrologueAudio = '/audio/MTT Audio/MTT 1 Prologue.wav';
 const mtt2TitleAudio = '/audio/MTT Audio/MTT 2 Title.wav';
@@ -184,6 +209,16 @@ const bookAssets = {
       [null],                                 // MTT 42 Glossary (no audio)
       [null]                                  // MTT 43 Info (no audio)
     ]
+  },
+  'here': {
+    images: [
+      here0CoverImage, here1Image, here2Image, here3Image, here4and5Image, here6and7Image,
+      here8and9Image, here10and11Image, here12and13Image, here14and15Image, here16and17Image,
+      here18and19Image, here20and21Image, here22and23Image, here24and25Image, here26and27Image,
+      here28and29Image, here30and31Image, here32and33Image, here34and35Image, here36and37Image,
+      here38and39Image, here40and41Image
+    ],
+    audio: [] // No audio for Here book
   }
 };
 

@@ -7,9 +7,13 @@ export type ReadingMode = 'listen-and-read' | 'read-by-myself';
 interface ReadingModeSelectorProps {
   onModeSelect: (mode: ReadingMode) => void;
   bookTitle: string;
+  bookSlug?: string;
 }
 
-export function ReadingModeSelector({ onModeSelect, bookTitle }: ReadingModeSelectorProps) {
+export function ReadingModeSelector({ onModeSelect, bookTitle, bookSlug }: ReadingModeSelectorProps) {
+  // Books without audio (only read-by-myself mode available)
+  const audioOnlyBooks = ['here'];
+  const hasAudio = !audioOnlyBooks.includes(bookSlug || '');
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-cream-50 flex items-center justify-center p-4">
       <div className="max-w-2xl w-full text-center space-y-8">
@@ -20,13 +24,14 @@ export function ReadingModeSelector({ onModeSelect, bookTitle }: ReadingModeSele
         </div>
 
         {/* Mode Selection Cards */}
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Listen & Read Mode */}
-          <Card 
-            className="hover:scale-105 transition-transform cursor-pointer border-2 hover:border-primary"
-            onClick={() => onModeSelect('listen-and-read')}
-            data-testid="button-listen-and-read"
-          >
+        <div className={`grid ${hasAudio ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-md mx-auto'} gap-6`}>
+          {/* Listen & Read Mode - Only show for books with audio */}
+          {hasAudio && (
+            <Card 
+              className="hover:scale-105 transition-transform cursor-pointer border-2 hover:border-primary"
+              onClick={() => onModeSelect('listen-and-read')}
+              data-testid="button-listen-and-read"
+            >
             <CardContent className="p-8 text-center space-y-4">
               <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
                 <Volume2 className="w-8 h-8 text-primary" />
@@ -47,6 +52,7 @@ export function ReadingModeSelector({ onModeSelect, bookTitle }: ReadingModeSele
               </Button>
             </CardContent>
           </Card>
+          )}
 
           {/* Read by Myself Mode */}
           <Card 
