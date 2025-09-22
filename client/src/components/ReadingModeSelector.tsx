@@ -16,20 +16,18 @@ export function ReadingModeSelector({ onModeSelect, bookTitle, bookSlug }: Readi
   const hasAudio = !audioOnlyBooks.includes(bookSlug || '');
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-cream-50 flex items-center justify-center p-4 relative">
-      {/* Back button for Here book */}
-      {bookSlug === 'here' && (
-        <div className="absolute top-4 left-4 z-30">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => window.history.back()}
-            className="w-10 h-10 rounded-full bg-white/90 shadow-lg hover:scale-105 transition-transform backdrop-blur-sm"
-            data-testid="button-back-mode-select"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </Button>
-        </div>
-      )}
+      {/* Back button for all books */}
+      <div className="absolute top-4 left-4 z-30">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => window.history.back()}
+          className="w-10 h-10 rounded-full bg-white/90 shadow-lg hover:scale-105 transition-transform backdrop-blur-sm"
+          data-testid="button-back-mode-select"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </Button>
+      </div>
       
       <div className="max-w-2xl w-full text-center space-y-8">
         {/* Header */}
