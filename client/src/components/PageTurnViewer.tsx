@@ -56,7 +56,7 @@ export function PageTurnViewer({
     >
       {/* Book container with page-turning effect */}
       <div className={`relative w-full h-full max-w-none ${
-        isSpread && isLandscape ? 'p-1' : 'p-2'
+        isSpread && isLandscape ? 'p-1' : 'p-4'
       }`}>
         
         {/* Current page (bottom layer) */}
