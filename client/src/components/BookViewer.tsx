@@ -573,7 +573,7 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
       <div 
         className={`flex-1 relative overflow-hidden bg-background transition-all duration-300 ${
           bookSlug === 'here' 
-            ? 'pt-20 pr-20' // Add padding for Here book to prevent back button overlap
+            ? 'p-6' // Minimal even padding across entire spread for Here book
             : bookSlug !== 'here' && (controlsVisible || readingMode === 'listen-and-read') 
               ? 'pt-20 sm:pt-16 landscape:pt-14' 
               : 'pt-0'
