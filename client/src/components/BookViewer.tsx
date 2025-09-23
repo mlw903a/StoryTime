@@ -554,9 +554,9 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         />
       )}
 
-      {/* Simple back button for Here book only - with edge buffer */}
+      {/* Simple back button for Here book only - positioned within padding area */}
       {bookSlug === 'here' && (
-        <div className="absolute top-8 right-8 z-30">
+        <div className="absolute top-2 right-6 z-30">
           <Button
             variant="outline"
             size="icon"
