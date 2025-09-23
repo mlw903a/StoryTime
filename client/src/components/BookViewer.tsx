@@ -554,9 +554,9 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         />
       )}
 
-      {/* Simple back button for Here book only */}
+      {/* Simple back button for Here book only - with edge buffer */}
       {bookSlug === 'here' && (
-        <div className="absolute top-4 right-4 z-30">
+        <div className="absolute top-8 right-8 z-30">
           <Button
             variant="outline"
             size="icon"
@@ -572,9 +572,11 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
       {/* Main book content */}
       <div 
         className={`flex-1 relative overflow-hidden bg-background transition-all duration-300 ${
-          bookSlug !== 'here' && (controlsVisible || readingMode === 'listen-and-read') 
-            ? 'pt-20 sm:pt-16 landscape:pt-14' 
-            : 'pt-0'
+          bookSlug === 'here' 
+            ? 'pt-20 pr-20' // Add padding for Here book to prevent back button overlap
+            : bookSlug !== 'here' && (controlsVisible || readingMode === 'listen-and-read') 
+              ? 'pt-20 sm:pt-16 landscape:pt-14' 
+              : 'pt-0'
         }`}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}

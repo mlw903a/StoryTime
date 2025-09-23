@@ -16,8 +16,8 @@ export function ReadingModeSelector({ onModeSelect, bookTitle, bookSlug }: Readi
   const hasAudio = !audioOnlyBooks.includes(bookSlug || '');
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-cream-50 flex items-center justify-center p-4 relative">
-      {/* Back button for all books */}
-      <div className="absolute top-4 left-4 z-30">
+      {/* Back button for all books - with edge buffer */}
+      <div className="absolute top-8 left-8 z-30">
         <Button
           variant="outline"
           size="icon"
