@@ -157,14 +157,38 @@ interface BookViewerProps {
 const bookAssets = {
   'good-to-go': {
     images: [
-      page0Image, page1Image, page2Image, page3Image, page4Image, page5Image, page6Image, page7Image, page8Image, page9Image, page10Image,
-      page11Image, page12Image, page13Image, page14Image, page15Image, page16Image, page17Image, page18Image, page19Image, page20Image,
-      page21Image, page22Image, page23Image, page24Image, page25Image, page26Image
+      gtg0CoverImage,        // GTG 0 Cover page
+      gtg11and12Image,       // GTG 11-12 spread
+      gtg13and14Image,       // GTG 13-14 spread  
+      gtg15and16Image,       // GTG 15-16 spread
+      gtg17and18Image,       // GTG 17-18 spread
+      gtg19and20Image,       // GTG 19-20 spread
+      gtg21and22Image,       // GTG 21-22 spread
+      gtg23and24Image,       // GTG 23-24 spread
+      gtg25and26Image,       // GTG 25-26 spread
+      gtg27and28Image,       // GTG 27-28 spread
+      gtg29and30Image,       // GTG 29-30 spread
+      gtg31and32Image,       // GTG 31-32 spread
+      gtg33and34Image,       // GTG 33-34 spread
+      gtg35and36Image,       // GTG 35-36 spread
+      gtg37and38Image        // GTG 37-38 spread
     ],
     audio: [
-      page0Audio, page1Audio, page2Audio, page3Audio, page4Audio, page5Audio, page6Audio, page7Audio, page8Audio, page9Audio, page10Audio,
-      page11Audio, page12Audio, page13Audio, page14Audio, page15Audio, page16Audio, page17Audio, page18Audio, page19Audio, page20Audio,
-      page21Audio, page22Audio, page23Audio, page24Audio, page25Audio, page26Audio
+      [g2g0Audio],                    // GTG 0 Cover page (single audio)
+      [g2g11Audio, g2g12Audio],       // GTG 11-12 spread (two audio files)
+      [g2g13Audio, g2g14Audio],       // GTG 13-14 spread (two audio files)
+      [g2g15Audio, g2g16Audio],       // GTG 15-16 spread (two audio files)
+      [g2g17Audio, g2g18Audio],       // GTG 17-18 spread (two audio files)
+      [g2g19Audio, g2g20Audio],       // GTG 19-20 spread (two audio files)
+      [null, g2g22Audio],             // GTG 21-22 spread (G2G 21.wav missing)
+      [g2g23Audio, g2g24Audio],       // GTG 23-24 spread (two audio files)
+      [g2g25Audio, g2g26Audio],       // GTG 25-26 spread (two audio files)
+      [g2g27Audio, g2g28Audio],       // GTG 27-28 spread (two audio files)
+      [g2g29Audio, g2g30Audio],       // GTG 29-30 spread (two audio files)
+      [g2g31Audio, g2g32Audio],       // GTG 31-32 spread (two audio files)
+      [g2g33Audio, g2g34Audio],       // GTG 33-34 spread (two audio files)
+      [g2g35Audio, g2g36Audio],       // GTG 35-36 spread (two audio files)
+      [g2g37Audio, null]              // GTG 37-38 spread (G2G 38.wav missing)
     ]
   },
   'mtt': {
