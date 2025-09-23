@@ -180,7 +180,7 @@ const bookAssets = {
       [g2g15Audio, g2g16Audio],       // GTG 15-16 spread (two audio files)
       [g2g17Audio, g2g18Audio],       // GTG 17-18 spread (two audio files)
       [g2g19Audio, g2g20Audio],       // GTG 19-20 spread (two audio files)
-      [null, g2g22Audio],             // GTG 21-22 spread (G2G 21.wav missing)
+      [g2g22Audio],                   // GTG 21-22 spread (single audio, G2G 21.wav missing)
       [g2g23Audio, g2g24Audio],       // GTG 23-24 spread (two audio files)
       [g2g25Audio, g2g26Audio],       // GTG 25-26 spread (two audio files)
       [g2g27Audio, g2g28Audio],       // GTG 27-28 spread (two audio files)
@@ -188,7 +188,7 @@ const bookAssets = {
       [g2g31Audio, g2g32Audio],       // GTG 31-32 spread (two audio files)
       [g2g33Audio, g2g34Audio],       // GTG 33-34 spread (two audio files)
       [g2g35Audio, g2g36Audio],       // GTG 35-36 spread (two audio files)
-      [g2g37Audio, null]              // GTG 37-38 spread (G2G 38.wav missing)
+      [g2g37Audio]                    // GTG 37-38 spread (single audio, G2G 38.wav missing)
     ]
   },
   'mtt': {
@@ -502,8 +502,13 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
       const leftPageMatch = leftAudio?.match(/G2G\s+(\d+)/);
       const rightPageMatch = rightAudio?.match(/G2G\s+(\d+)/);
       
-      const leftPageNum = leftPageMatch ? parseInt(leftPageMatch[1]) : 11;
-      const rightPageNum = rightPageMatch ? parseInt(rightPageMatch[1]) : 12;
+      // Calculate fallback values based on current page index
+      // Page 0 is cover, page 1 is 11-12, page 2 is 13-14, etc.
+      const fallbackLeftPageNum = currentPage > 0 ? 11 + (currentPage - 1) * 2 : 11;
+      const fallbackRightPageNum = fallbackLeftPageNum + 1;
+      
+      const leftPageNum = leftPageMatch ? parseInt(leftPageMatch[1]) : fallbackLeftPageNum;
+      const rightPageNum = rightPageMatch ? parseInt(rightPageMatch[1]) : fallbackRightPageNum;
       
       return index === 0 ? leftPageNum.toString() : rightPageNum.toString();
     }
