@@ -72,11 +72,7 @@ export function PageTurnViewer({
             <img 
               src={currentPageData.image}
               alt={currentPageData.altText || `Page ${currentPage}`}
-              className={`w-full h-full ${
-                isSpread && isLandscape 
-                  ? 'object-cover' 
-                  : 'object-contain'
-              }`}
+              className="w-full h-full object-contain"
               style={{ 
                 userSelect: 'none', 
                 WebkitUserDrag: 'none',
@@ -110,11 +106,7 @@ export function PageTurnViewer({
               <img 
                 src={nextPageData.image}
                 alt={nextPageData.altText || `Page ${currentPage + 1}`}
-                className={`w-full h-full ${
-                  isSpread && isLandscape 
-                    ? 'object-cover' 
-                    : 'object-contain'
-                }`}
+                className="w-full h-full object-contain"
                 style={{ 
                   userSelect: 'none', 
                   WebkitUserDrag: 'none',
@@ -128,11 +120,7 @@ export function PageTurnViewer({
               <img 
                 src={prevPageData.image}
                 alt={prevPageData.altText || `Page ${currentPage - 1}`}
-                className={`w-full h-full ${
-                  isSpread && isLandscape 
-                    ? 'object-cover' 
-                    : 'object-contain'
-                }`}
+                className="w-full h-full object-contain"
                 style={{ 
                   userSelect: 'none', 
                   WebkitUserDrag: 'none',
