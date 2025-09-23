@@ -493,6 +493,20 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
       
       return index === 0 ? leftPageNum.toString() : rightPageNum.toString();
     }
+    if (bookSlug === 'good-to-go' && Array.isArray(currentPageAudio) && currentPageAudio.length > 1) {
+      // For Good to Go spreads, extract actual page numbers from the audio URLs
+      const leftAudio = currentPageAudio[0];
+      const rightAudio = currentPageAudio[1];
+      
+      // Extract page numbers from audio filenames (e.g., "G2G 11.wav" -> 11)
+      const leftPageMatch = leftAudio?.match(/G2G\s+(\d+)/);
+      const rightPageMatch = rightAudio?.match(/G2G\s+(\d+)/);
+      
+      const leftPageNum = leftPageMatch ? parseInt(leftPageMatch[1]) : 11;
+      const rightPageNum = rightPageMatch ? parseInt(rightPageMatch[1]) : 12;
+      
+      return index === 0 ? leftPageNum.toString() : rightPageNum.toString();
+    }
     return (index + 1).toString();
   }, [bookSlug, currentPageAudio]);
 
