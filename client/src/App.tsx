@@ -6,34 +6,67 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import BookReader from "@/pages/book-reader";
 import ModeSelect from "./pages/mode-select";
 import NotFound from "@/pages/not-found";
+import gtgCover from '@assets/G2G Image/GTG 0.jpg';
+import mttCover from '@assets/MTT Image/MTT 0 QR.jpg';
+import hereCover from '@assets/H Image/H 0 C.jpg';
 
 function Home() {
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="text-center max-w-md">
-        <h1 className="text-3xl font-bold mb-4 text-foreground">Kids Interactive Books</h1>
-        <p className="text-muted-foreground mb-8">Beautiful read-aloud children's books with interactive features</p>
-        <div className="space-y-4">
+    <div className="min-h-screen bg-background p-8">
+      <div className="max-w-6xl mx-auto">
+        <h1 className="text-4xl font-bold mb-3 text-foreground text-center">Kids Interactive Books</h1>
+        <p className="text-muted-foreground mb-12 text-center">Beautiful read-aloud children's books with interactive features</p>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           <a 
             href="/book/good-to-go/mode-select" 
-            className="block bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors"
+            className="group block bg-card rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
             data-testid="link-good-to-go-book"
           >
-            Read "Good to Go"
+            <div className="aspect-[3/4] overflow-hidden">
+              <img 
+                src={gtgCover} 
+                alt="Good to Go book cover" 
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+            <div className="p-4 bg-card">
+              <h2 className="text-xl font-bold text-foreground">Good to Go</h2>
+            </div>
           </a>
+
           <a 
             href="/book/mtt/mode-select" 
-            className="block bg-secondary text-secondary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-secondary/90 transition-colors"
+            className="group block bg-card rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
             data-testid="link-mtt-book"
           >
-            Read "My Tiny Tiger"
+            <div className="aspect-[3/4] overflow-hidden">
+              <img 
+                src={mttCover} 
+                alt="My Tiny Tiger book cover" 
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+            <div className="p-4 bg-card">
+              <h2 className="text-xl font-bold text-foreground">My Tiny Tiger</h2>
+            </div>
           </a>
+
           <a 
             href="/book/here/mode-select" 
-            className="block bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors"
+            className="group block bg-card rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1"
             data-testid="link-here-book"
           >
-            Read "Here"
+            <div className="aspect-[3/4] overflow-hidden">
+              <img 
+                src={hereCover} 
+                alt="Here book cover" 
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+            <div className="p-4 bg-card">
+              <h2 className="text-xl font-bold text-foreground">Here</h2>
+            </div>
           </a>
         </div>
       </div>
