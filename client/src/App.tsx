@@ -31,18 +31,12 @@ function Home() {
         <p className="text-orange-100 mb-12 text-center drop-shadow">Beautiful read-aloud children's books with interactive features</p>
         
         {/* Bookshelf container */}
-        <div className="relative">
-          {/* Shelf board */}
-          <div className="absolute bottom-0 left-0 right-0 h-12 z-0" style={{
-            background: 'linear-gradient(180deg, #6B4423 0%, #5A3A1F 50%, #4A2F18 100%)',
-            boxShadow: '0 -2px 8px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(0,0,0,0.2)',
-          }}></div>
-          
-          {/* Books sitting on shelf */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16">
+          {/* Good to Go book with shelf */}
+          <div className="relative pb-8">
             <a 
               href="/book/good-to-go/mode-select" 
-              className="group block rounded-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 relative"
+              className="group block rounded-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 relative mb-2"
               style={{
                 boxShadow: '0 8px 16px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3)',
                 filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.5))',
@@ -57,10 +51,18 @@ function Home() {
                 />
               </div>
             </a>
+            {/* Individual shelf */}
+            <div className="absolute bottom-0 left-0 right-0 h-12" style={{
+              background: 'linear-gradient(180deg, #6B4423 0%, #5A3A1F 50%, #4A2F18 100%)',
+              boxShadow: '0 -2px 8px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(0,0,0,0.2)',
+            }}></div>
+          </div>
 
+          {/* My Tiny Tiger book with shelf */}
+          <div className="relative pb-8">
             <a 
               href="/book/mtt/mode-select" 
-              className="group block rounded-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 relative"
+              className="group block rounded-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 relative mb-2"
               style={{
                 boxShadow: '0 8px 16px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3)',
                 filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.5))',
@@ -75,10 +77,18 @@ function Home() {
                 />
               </div>
             </a>
+            {/* Individual shelf */}
+            <div className="absolute bottom-0 left-0 right-0 h-12" style={{
+              background: 'linear-gradient(180deg, #6B4423 0%, #5A3A1F 50%, #4A2F18 100%)',
+              boxShadow: '0 -2px 8px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(0,0,0,0.2)',
+            }}></div>
+          </div>
 
+          {/* Here book with shelf */}
+          <div className="relative pb-8">
             <a 
               href="/book/here/mode-select" 
-              className="group block rounded-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 relative"
+              className="group block rounded-lg overflow-hidden transition-all duration-300 hover:-translate-y-2 relative mb-2"
               style={{
                 boxShadow: '0 8px 16px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.3)',
                 filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.5))',
@@ -93,6 +103,11 @@ function Home() {
                 />
               </div>
             </a>
+            {/* Individual shelf */}
+            <div className="absolute bottom-0 left-0 right-0 h-12" style={{
+              background: 'linear-gradient(180deg, #6B4423 0%, #5A3A1F 50%, #4A2F18 100%)',
+              boxShadow: '0 -2px 8px rgba(0,0,0,0.3), inset 0 -2px 4px rgba(0,0,0,0.2)',
+            }}></div>
           </div>
         </div>
       </div>
