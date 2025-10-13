@@ -7,7 +7,7 @@ import BookReader from "@/pages/book-reader";
 import ModeSelect from "./pages/mode-select";
 import NotFound from "@/pages/not-found";
 import gtgCover from '@assets/G2G Image/GTG 0.jpg';
-import mttCover from '@assets/MTT Image/MTT 0 QR.jpg';
+import mttCover from '@assets/MTT Image/MTT 1 Title.jpg';
 import hereCover from '@assets/H Image/H 0 C.jpg';
 
 function Home() {
