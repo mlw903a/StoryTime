@@ -2,6 +2,23 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
+import Stripe from "stripe";
+
+// Initialize Stripe
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-09-30.clover",
+});
+
+// Mailchimp configuration
+if (!process.env.MAILCHIMP_API_KEY) {
+  throw new Error('Missing required Mailchimp API key: MAILCHIMP_API_KEY');
+}
+const MAILCHIMP_API_KEY = process.env.MAILCHIMP_API_KEY;
+const MAILCHIMP_AUDIENCE_ID = 'ce771a1189';
+const MAILCHIMP_DC = MAILCHIMP_API_KEY.split('-')[1];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all books
@@ -55,6 +72,122 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(pages);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch book pages" });
+    }
+  });
+
+  // Subscribe email to Mailchimp and create subscriber
+  app.post("/api/subscribe", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email || !z.string().email().safeParse(email).success) {
+        return res.status(400).json({ error: "Valid email is required" });
+      }
+
+      // Add to Mailchimp
+      const mailchimpResponse = await fetch(
+        `https://${MAILCHIMP_DC}.api.mailchimp.com/3.0/lists/${MAILCHIMP_AUDIENCE_ID}/members`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Basic ${Buffer.from(`anystring:${MAILCHIMP_API_KEY}`).toString('base64')}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email_address: email,
+            status: 'subscribed',
+          }),
+        }
+      );
+
+      const mailchimpData = await mailchimpResponse.json();
+      
+      if (!mailchimpResponse.ok && mailchimpData.title !== 'Member Exists') {
+        console.error('Mailchimp error:', mailchimpData);
+        return res.status(500).json({ error: "Failed to subscribe to mailing list" });
+      }
+
+      // Create subscriber in our storage
+      const existingSubscriber = await storage.getSubscriber(email);
+      if (!existingSubscriber) {
+        await storage.createSubscriber(email);
+      }
+
+      res.json({ success: true, message: "Email subscribed successfully" });
+    } catch (error: any) {
+      console.error('Subscribe error:', error);
+      res.status(500).json({ error: "Failed to subscribe: " + error.message });
+    }
+  });
+
+  // Create Stripe payment intent for one-time purchase
+  app.post("/api/create-payment", async (req, res) => {
+    try {
+      const { email, amount } = req.body;
+      
+      if (!email || !amount) {
+        return res.status(400).json({ error: "Email and amount are required" });
+      }
+
+      // Ensure subscriber exists
+      let subscriber = await storage.getSubscriber(email);
+      if (!subscriber) {
+        subscriber = await storage.createSubscriber(email);
+      }
+
+      // Create Stripe payment intent
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: "usd",
+        metadata: {
+          email,
+        },
+      });
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        paymentIntentId: paymentIntent.id 
+      });
+    } catch (error: any) {
+      console.error('Payment creation error:', error);
+      res.status(500).json({ error: "Failed to create payment: " + error.message });
+    }
+  });
+
+  // Confirm payment and grant access
+  app.post("/api/confirm-payment", async (req, res) => {
+    try {
+      const { email, paymentIntentId } = req.body;
+      
+      if (!email || !paymentIntentId) {
+        return res.status(400).json({ error: "Email and payment intent ID are required" });
+      }
+
+      // Verify payment with Stripe
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      
+      if (paymentIntent.status !== 'succeeded') {
+        return res.status(400).json({ error: "Payment not completed" });
+      }
+
+      // Grant access
+      await storage.grantAccess(email, paymentIntentId);
+
+      res.json({ success: true, hasAccess: true });
+    } catch (error: any) {
+      console.error('Payment confirmation error:', error);
+      res.status(500).json({ error: "Failed to confirm payment: " + error.message });
+    }
+  });
+
+  // Check if user has access
+  app.get("/api/check-access/:email", async (req, res) => {
+    try {
+      const { email } = req.params;
+      const hasAccess = await storage.hasAccess(email);
+      res.json({ hasAccess });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to check access" });
     }
   });
 
