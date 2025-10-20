@@ -7,11 +7,12 @@ import BookReader from "@/pages/book-reader";
 import ModeSelect from "./pages/mode-select";
 import NotFound from "@/pages/not-found";
 import Subscribe from "@/pages/subscribe";
+import { AccessControl } from "@/components/AccessControl";
 import gtgCover from '@assets/G2G Image/GTG 0.jpg';
 import mttCover from '@assets/MTT Image/MTT 1 Title.jpg';
 import hereCover from '@assets/H Image/H 3.jpg';
 
-function Library() {
+function LibraryContent() {
   return (
     <div className="min-h-screen p-8 relative overflow-hidden" style={{
       background: 'linear-gradient(180deg, #8B4513 0%, #654321 50%, #4A3520 100%)',
@@ -113,6 +114,14 @@ function Library() {
         </div>
       </div>
     </div>
+  );
+}
+
+function Library() {
+  return (
+    <AccessControl>
+      <LibraryContent />
+    </AccessControl>
   );
 }
 

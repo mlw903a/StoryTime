@@ -19,9 +19,14 @@ export function AccessControl({ children }: AccessControlProps) {
         return;
       }
 
-      // Verify with backend
+      // Verify with backend - DENY by default on error
       try {
         const response = await fetch(`/api/check-access/${encodeURIComponent(storedEmail)}`);
+        
+        if (!response.ok) {
+          throw new Error('Access check failed');
+        }
+        
         const data = await response.json();
 
         if (!data.hasAccess) {
@@ -34,7 +39,10 @@ export function AccessControl({ children }: AccessControlProps) {
         }
       } catch (error) {
         console.error('Access check failed:', error);
-        setIsChecking(false); // Continue anyway if check fails
+        // Deny access on error - clear storage and redirect
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('hasAccess');
+        setLocation('/');
       }
     };
 

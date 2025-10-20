@@ -131,10 +131,9 @@ export default function Subscribe() {
       // Subscribe to Mailchimp
       await apiRequest('POST', '/api/subscribe', { email });
 
-      // Create payment intent
+      // Create payment intent (price is set server-side)
       const response = await apiRequest('POST', '/api/create-payment', {
         email,
-        amount: SUBSCRIPTION_PRICE,
       });
 
       const data = await response.json();

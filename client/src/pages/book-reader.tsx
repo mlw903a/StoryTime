@@ -3,7 +3,7 @@ import { BookViewer } from '@/components/BookViewer';
 import { ReadingMode } from '@/components/ReadingModeSelector';
 import { AccessControl } from '@/components/AccessControl';
 
-export default function BookReader() {
+function BookReaderContent() {
   const { slug, mode } = useParams<{ slug: string; mode: string }>();
   
   if (!slug || !mode) {
@@ -29,9 +29,13 @@ export default function BookReader() {
     );
   }
 
+  return <BookViewer bookSlug={slug} readingMode={readingMode} />;
+}
+
+export default function BookReader() {
   return (
     <AccessControl>
-      <BookViewer bookSlug={slug} readingMode={readingMode} />
+      <BookReaderContent />
     </AccessControl>
   );
 }

@@ -4,7 +4,7 @@ import { Book } from '@shared/schema';
 import { ReadingModeSelector, ReadingMode } from '@/components/ReadingModeSelector';
 import { AccessControl } from '@/components/AccessControl';
 
-export default function ModeSelect() {
+function ModeSelectContent() {
   const { slug } = useParams<{ slug: string }>();
   const [, setLocation] = useLocation();
   
@@ -43,12 +43,18 @@ export default function ModeSelect() {
   }
 
   return (
+    <ReadingModeSelector 
+      bookTitle={book.title}
+      bookSlug={slug}
+      onModeSelect={handleModeSelect}
+    />
+  );
+}
+
+export default function ModeSelect() {
+  return (
     <AccessControl>
-      <ReadingModeSelector 
-        bookTitle={book.title}
-        bookSlug={slug}
-        onModeSelect={handleModeSelect}
-      />
+      <ModeSelectContent />
     </AccessControl>
   );
 }

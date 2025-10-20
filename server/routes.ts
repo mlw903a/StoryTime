@@ -9,8 +9,11 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-09-30.clover",
+  apiVersion: "2023-10-16",
 });
+
+// Server-side price constant (in cents)
+const SUBSCRIPTION_PRICE_CENTS = 999; // $9.99
 
 // Mailchimp configuration
 if (!process.env.MAILCHIMP_API_KEY) {
@@ -123,10 +126,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create Stripe payment intent for one-time purchase
   app.post("/api/create-payment", async (req, res) => {
     try {
-      const { email, amount } = req.body;
+      const { email } = req.body;
       
-      if (!email || !amount) {
-        return res.status(400).json({ error: "Email and amount are required" });
+      if (!email || !z.string().email().safeParse(email).success) {
+        return res.status(400).json({ error: "Valid email is required" });
       }
 
       // Ensure subscriber exists
@@ -135,9 +138,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         subscriber = await storage.createSubscriber(email);
       }
 
-      // Create Stripe payment intent
+      // Create Stripe payment intent with server-defined price
       const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(amount * 100), // Convert to cents
+        amount: SUBSCRIPTION_PRICE_CENTS,
         currency: "usd",
         metadata: {
           email,
@@ -166,8 +169,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verify payment with Stripe
       const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
       
+      // Validate payment details
       if (paymentIntent.status !== 'succeeded') {
         return res.status(400).json({ error: "Payment not completed" });
+      }
+      
+      if (paymentIntent.amount !== SUBSCRIPTION_PRICE_CENTS) {
+        return res.status(400).json({ error: "Invalid payment amount" });
+      }
+      
+      if (paymentIntent.currency !== 'usd') {
+        return res.status(400).json({ error: "Invalid currency" });
+      }
+      
+      if (paymentIntent.metadata.email !== email) {
+        return res.status(400).json({ error: "Email mismatch" });
       }
 
       // Grant access
