@@ -2,6 +2,7 @@ import { useParams, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Book } from '@shared/schema';
 import { ReadingModeSelector, ReadingMode } from '@/components/ReadingModeSelector';
+import { AccessControl } from '@/components/AccessControl';
 
 export default function ModeSelect() {
   const { slug } = useParams<{ slug: string }>();
@@ -42,10 +43,12 @@ export default function ModeSelect() {
   }
 
   return (
-    <ReadingModeSelector 
-      bookTitle={book.title}
-      bookSlug={slug}
-      onModeSelect={handleModeSelect}
-    />
+    <AccessControl>
+      <ReadingModeSelector 
+        bookTitle={book.title}
+        bookSlug={slug}
+        onModeSelect={handleModeSelect}
+      />
+    </AccessControl>
   );
 }

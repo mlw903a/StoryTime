@@ -1,6 +1,7 @@
 import { useParams } from 'wouter';
 import { BookViewer } from '@/components/BookViewer';
 import { ReadingMode } from '@/components/ReadingModeSelector';
+import { AccessControl } from '@/components/AccessControl';
 
 export default function BookReader() {
   const { slug, mode } = useParams<{ slug: string; mode: string }>();
@@ -28,5 +29,9 @@ export default function BookReader() {
     );
   }
 
-  return <BookViewer bookSlug={slug} readingMode={readingMode} />;
+  return (
+    <AccessControl>
+      <BookViewer bookSlug={slug} readingMode={readingMode} />
+    </AccessControl>
+  );
 }
