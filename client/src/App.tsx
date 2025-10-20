@@ -6,11 +6,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import BookReader from "@/pages/book-reader";
 import ModeSelect from "./pages/mode-select";
 import NotFound from "@/pages/not-found";
+import Subscribe from "@/pages/subscribe";
 import gtgCover from '@assets/G2G Image/GTG 0.jpg';
 import mttCover from '@assets/MTT Image/MTT 1 Title.jpg';
 import hereCover from '@assets/H Image/H 3.jpg';
 
-function Home() {
+function Library() {
   return (
     <div className="min-h-screen p-8 relative overflow-hidden" style={{
       background: 'linear-gradient(180deg, #8B4513 0%, #654321 50%, #4A3520 100%)',
@@ -118,7 +119,8 @@ function Home() {
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={Subscribe} />
+      <Route path="/library" component={Library} />
       <Route path="/book/:slug/mode-select" component={ModeSelect} />
       <Route path="/book/:slug/read/:mode" component={BookReader} />
       <Route component={NotFound} />
