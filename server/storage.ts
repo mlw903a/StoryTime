@@ -1,5 +1,13 @@
 import { type Book, type BookPage, type InsertBook, type InsertBookPage, goodToGoBook, goodToGoPages, mttBook, mttPages, hereBook, herePages } from "@shared/schema";
 
+export interface Subscriber {
+  email: string;
+  hasAccess: boolean;
+  stripeCustomerId?: string;
+  stripePaymentIntentId?: string;
+  createdAt: Date;
+}
+
 export interface IStorage {
   getBook(id: string): Promise<Book | undefined>;
   getBookBySlug(slug: string): Promise<Book | undefined>;
@@ -7,15 +15,23 @@ export interface IStorage {
   createBook(book: InsertBook): Promise<Book>;
   createBookPage(page: InsertBookPage): Promise<BookPage>;
   getAllBooks(): Promise<Book[]>;
+  
+  // Subscriber management
+  createSubscriber(email: string): Promise<Subscriber>;
+  getSubscriber(email: string): Promise<Subscriber | undefined>;
+  grantAccess(email: string, stripePaymentIntentId: string): Promise<Subscriber>;
+  hasAccess(email: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private books: Map<string, Book>;
   private bookPages: Map<string, BookPage[]>;
+  private subscribers: Map<string, Subscriber>;
 
   constructor() {
     this.books = new Map();
     this.bookPages = new Map();
+    this.subscribers = new Map();
     
     // Initialize with book data
     this.books.set(goodToGoBook.id, goodToGoBook);
@@ -75,6 +91,35 @@ export class MemStorage implements IStorage {
 
   async getAllBooks(): Promise<Book[]> {
     return Array.from(this.books.values());
+  }
+
+  async createSubscriber(email: string): Promise<Subscriber> {
+    const subscriber: Subscriber = {
+      email,
+      hasAccess: false,
+      createdAt: new Date(),
+    };
+    this.subscribers.set(email.toLowerCase(), subscriber);
+    return subscriber;
+  }
+
+  async getSubscriber(email: string): Promise<Subscriber | undefined> {
+    return this.subscribers.get(email.toLowerCase());
+  }
+
+  async grantAccess(email: string, stripePaymentIntentId: string): Promise<Subscriber> {
+    const subscriber = this.subscribers.get(email.toLowerCase());
+    if (!subscriber) {
+      throw new Error('Subscriber not found');
+    }
+    subscriber.hasAccess = true;
+    subscriber.stripePaymentIntentId = stripePaymentIntentId;
+    return subscriber;
+  }
+
+  async hasAccess(email: string): Promise<boolean> {
+    const subscriber = this.subscribers.get(email.toLowerCase());
+    return subscriber?.hasAccess ?? false;
   }
 }
 
