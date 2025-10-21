@@ -19,6 +19,7 @@ const SUBSCRIPTION_PRICE_CENTS = 999; // $9.99
 // Note: All emails are automatically normalized to lowercase for comparison
 const FREE_ACCESS_EMAILS = [
   'test-free@example.com',  // Test email for whitelist functionality
+  'zane@oceanbags.com',     // Free access for Zane
   // Add emails here to grant free access without payment
   // Example: 'admin@example.com', 'teacher@school.edu'
 ].map(email => email.toLowerCase());
