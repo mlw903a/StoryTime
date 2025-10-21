@@ -248,7 +248,7 @@ export default function Subscribe() {
               disabled={isLoading}
               data-testid="button-continue"
             >
-              {isLoading ? "Processing..." : "Continue to Payment"}
+              {isLoading ? "Processing..." : "Continue"}
             </Button>
           </form>
         </CardContent>
