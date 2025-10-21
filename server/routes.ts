@@ -20,6 +20,7 @@ const SUBSCRIPTION_PRICE_CENTS = 999; // $9.99
 const FREE_ACCESS_EMAILS = [
   'test-free@example.com',  // Test email for whitelist functionality
   'zane@oceanbags.com',     // Free access for Zane
+  'mark@oceanbags.com',     // Free access for Mark
   // Add emails here to grant free access without payment
   // Example: 'admin@example.com', 'teacher@school.edu'
 ].map(email => email.toLowerCase());
