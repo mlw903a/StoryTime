@@ -22,6 +22,19 @@ Preferred communication style: Simple, everyday language.
 - **Data Storage**: In-memory storage implementation with interface for future database integration
 - **Development Setup**: Vite middleware integration for hot reloading in development
 
+## Subscription & Access Control System
+- **Payment Gateway**: Stripe Payment Intents for one-time $9.99 purchase (not recurring subscription)
+- **Email Collection**: Mailchimp integration for subscriber management (audience ID: ce771a1189)
+- **Access Control**: UI-level protection with AccessControl component wrapping all book routes
+- **Security Features**: 
+  - Server-side price validation (prevents client-side price manipulation)
+  - Payment verification (validates amount, currency, email, and payment status)
+  - Fail-closed access control (denies access on backend errors)
+- **Email Whitelist**: Admin can grant free access to specific emails via `FREE_ACCESS_EMAILS` array in `server/routes.ts`
+  - Whitelisted users bypass payment and get instant access
+  - Useful for gifting access to friends, family, teachers, or reviewers
+  - To add free access: Add email to `FREE_ACCESS_EMAILS` array in server/routes.ts
+
 ## Component Structure
 - **BookViewer**: Main reading interface with gesture support and responsive design
 - **AudioControls**: Media player with play/pause, seeking, volume, and auto-advance features
