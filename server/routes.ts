@@ -16,10 +16,11 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 const SUBSCRIPTION_PRICE_CENTS = 999; // $9.99
 
 // Email whitelist for free access (admin can grant free subscriptions)
+// Note: All emails are automatically normalized to lowercase for comparison
 const FREE_ACCESS_EMAILS = [
   // Add emails here to grant free access without payment
   // Example: 'admin@example.com', 'teacher@school.edu'
-];
+].map(email => email.toLowerCase());
 
 // Mailchimp configuration
 if (!process.env.MAILCHIMP_API_KEY) {
