@@ -15,6 +15,12 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 // Server-side price constant (in cents)
 const SUBSCRIPTION_PRICE_CENTS = 999; // $9.99
 
+// Email whitelist for free access (admin can grant free subscriptions)
+const FREE_ACCESS_EMAILS = [
+  // Add emails here to grant free access without payment
+  // Example: 'admin@example.com', 'teacher@school.edu'
+];
+
 // Mailchimp configuration
 if (!process.env.MAILCHIMP_API_KEY) {
   throw new Error('Missing required Mailchimp API key: MAILCHIMP_API_KEY');
@@ -120,6 +126,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error('Subscribe error:', error);
       res.status(500).json({ error: "Failed to subscribe: " + error.message });
+    }
+  });
+
+  // Check if email is whitelisted and grant free access
+  app.post("/api/check-whitelist", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email || !z.string().email().safeParse(email).success) {
+        return res.status(400).json({ error: "Valid email is required" });
+      }
+
+      // Check if email is in whitelist
+      const isWhitelisted = FREE_ACCESS_EMAILS.includes(email.toLowerCase());
+      
+      if (isWhitelisted) {
+        // Ensure subscriber exists
+        let subscriber = await storage.getSubscriber(email);
+        if (!subscriber) {
+          subscriber = await storage.createSubscriber(email);
+        }
+
+        // Grant free access with special payment ID
+        await storage.grantAccess(email, 'whitelist-free-access');
+
+        return res.json({ 
+          isWhitelisted: true, 
+          hasAccess: true,
+          message: "Free access granted"
+        });
+      }
+
+      res.json({ 
+        isWhitelisted: false, 
+        hasAccess: false 
+      });
+    } catch (error: any) {
+      console.error('Whitelist check error:', error);
+      res.status(500).json({ error: "Failed to check whitelist: " + error.message });
     }
   });
 
