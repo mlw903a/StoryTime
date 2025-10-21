@@ -3,10 +3,11 @@ import { useLocation } from 'wouter';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import { useAuth } from '@/hooks/useAuth';
+import { Loader2, LogOut } from 'lucide-react';
 
 if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
   throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
@@ -15,7 +16,7 @@ const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 const SUBSCRIPTION_PRICE = 9.99; // $9.99 one-time payment
 
-function CheckoutForm({ email }: { email: string }) {
+function CheckoutForm() {
   const stripe = useStripe();
   const elements = useElements();
   const { toast } = useToast();
@@ -44,15 +45,10 @@ function CheckoutForm({ email }: { email: string }) {
           variant: "destructive",
         });
       } else if (paymentIntent && paymentIntent.status === 'succeeded') {
-        // Confirm payment on backend
+        // Confirm payment on backend (auth is automatic via session)
         await apiRequest('POST', '/api/confirm-payment', {
-          email,
           paymentIntentId: paymentIntent.id,
         });
-
-        // Store email in localStorage
-        localStorage.setItem('userEmail', email);
-        localStorage.setItem('hasAccess', 'true');
 
         toast({
           title: "Payment Successful!",
@@ -89,111 +85,129 @@ function CheckoutForm({ email }: { email: string }) {
 }
 
 export default function Subscribe() {
-  const [email, setEmail] = useState('');
-  const [emailSubmitted, setEmailSubmitted] = useState(false);
+  const { user, isLoading: authLoading } = useAuth();
   const [clientSecret, setClientSecret] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
-  // Check if user already has access
+  const handleLogout = () => {
+    window.location.href = '/api/logout';
+  };
+
+  // Check if user already has access and handle subscription flow
   useEffect(() => {
-    const storedEmail = localStorage.getItem('userEmail');
-    const hasAccess = localStorage.getItem('hasAccess') === 'true';
-    
-    if (storedEmail && hasAccess) {
-      // Verify with backend
-      fetch(`/api/check-access/${encodeURIComponent(storedEmail)}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.hasAccess) {
+    if (!user) return;
+
+    const initializeSubscription = async () => {
+      setIsLoading(true);
+
+      try {
+        // Check if user already has access
+        const accessResponse = await fetch('/api/check-access');
+        const accessData = await accessResponse.json();
+
+        if (accessData.hasAccess) {
+          setLocation('/library');
+          return;
+        }
+
+        // Subscribe to Mailchimp (automatic with user email)
+        await apiRequest('POST', '/api/subscribe', {});
+
+        // Check if email is whitelisted for free access
+        const whitelistResponse = await apiRequest('POST', '/api/check-whitelist', {});
+        const whitelistData = await whitelistResponse.json();
+
+        if (whitelistData.isWhitelisted && whitelistData.hasAccess) {
+          // Email is whitelisted - grant free access
+          toast({
+            title: "Welcome!",
+            description: "Free access granted! Redirecting to your library...",
+          });
+
+          // Redirect to library after a brief delay
+          setTimeout(() => {
             setLocation('/library');
-          }
-        });
-    }
-  }, [setLocation]);
+          }, 1500);
+          return;
+        }
 
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!email || !email.includes('@')) {
-      toast({
-        title: "Invalid Email",
-        description: "Please enter a valid email address",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      // Subscribe to Mailchimp
-      await apiRequest('POST', '/api/subscribe', { email });
-
-      // Check if email is whitelisted for free access
-      const whitelistResponse = await apiRequest('POST', '/api/check-whitelist', { email });
-      const whitelistData = await whitelistResponse.json();
-
-      if (whitelistData.isWhitelisted && whitelistData.hasAccess) {
-        // Email is whitelisted - grant free access
-        localStorage.setItem('userEmail', email);
-        localStorage.setItem('hasAccess', 'true');
+        // Not whitelisted - proceed with payment
+        const response = await apiRequest('POST', '/api/create-payment', {});
+        const data = await response.json();
+        setClientSecret(data.clientSecret);
+        setShowPayment(true);
 
         toast({
           title: "Welcome!",
-          description: "Free access granted! Redirecting to your library...",
+          description: "You've been added to our mailing list. Complete payment to access the books.",
         });
-
-        // Redirect to library after a brief delay
-        setTimeout(() => {
-          setLocation('/library');
-        }, 1500);
-        return;
+      } catch (err: any) {
+        console.error('Subscription initialization error:', err);
+        toast({
+          title: "Error",
+          description: err.message || "Failed to initialize subscription. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
       }
+    };
 
-      // Not whitelisted - proceed with payment
-      const response = await apiRequest('POST', '/api/create-payment', {
-        email,
-      });
+    initializeSubscription();
+  }, [user, setLocation, toast]);
 
-      const data = await response.json();
-      setClientSecret(data.clientSecret);
-      setEmailSubmitted(true);
+  // Show loading while authenticating
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
-      toast({
-        title: "Email Registered",
-        description: "You've been added to our mailing list. Complete payment to access the books.",
-      });
-    } catch (err: any) {
-      toast({
-        title: "Error",
-        description: err.message || "Failed to process. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Redirect to landing if not authenticated
+  if (!user) {
+    setLocation('/');
+    return null;
+  }
 
-  if (emailSubmitted && clientSecret) {
+  // Show payment form
+  if (showPayment && clientSecret) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 to-indigo-100">
         <Card className="w-full max-w-md">
           <CardHeader>
-            <CardTitle className="text-2xl">Complete Your Purchase</CardTitle>
-            <CardDescription>
-              One-time payment of ${SUBSCRIPTION_PRICE} for lifetime access to all books
-            </CardDescription>
+            <div className="flex justify-between items-start">
+              <div>
+                <CardTitle className="text-2xl">Complete Your Purchase</CardTitle>
+                <CardDescription>
+                  One-time payment of ${SUBSCRIPTION_PRICE} for lifetime access to all books
+                </CardDescription>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4" />
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="mb-4 p-3 bg-blue-50 rounded-md">
               <p className="text-sm text-blue-900">
-                <strong>Email:</strong> {email}
+                <strong>Account:</strong> {user.email || 'Logged in'}
               </p>
             </div>
             <Elements stripe={stripePromise} options={{ clientSecret }}>
-              <CheckoutForm email={email} />
+              <CheckoutForm />
             </Elements>
           </CardContent>
         </Card>
@@ -201,56 +215,45 @@ export default function Subscribe() {
     );
   }
 
+  // Show loading while initializing subscription
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 to-indigo-100">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-2xl">Kids Interactive Books</CardTitle>
-          <CardDescription>
-            Get lifetime access to our beautiful collection of interactive children's books
-          </CardDescription>
+          <div className="flex justify-between items-start">
+            <div>
+              <CardTitle className="text-2xl">Kids Interactive Books</CardTitle>
+              <CardDescription>
+                Get lifetime access to our beautiful collection of interactive children's books
+              </CardDescription>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLogout}
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleEmailSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium mb-2">
-                Email Address
-              </label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                required
-                data-testid="input-email"
-                disabled={isLoading}
-              />
-              <p className="text-xs text-muted-foreground mt-1">
-                Join our mailing list and get instant access
-              </p>
-            </div>
+          <div className="bg-blue-50 p-4 rounded-md mb-4">
+            <h3 className="font-semibold text-blue-900 mb-2">What You Get:</h3>
+            <ul className="text-sm text-blue-800 space-y-1">
+              <li>✓ Access to all children's books</li>
+              <li>✓ Interactive read-aloud features</li>
+              <li>✓ Beautiful illustrations</li>
+              <li>✓ One-time payment of ${SUBSCRIPTION_PRICE}</li>
+              <li>✓ Lifetime access</li>
+            </ul>
+          </div>
 
-            <div className="bg-blue-50 p-4 rounded-md">
-              <h3 className="font-semibold text-blue-900 mb-2">What You Get:</h3>
-              <ul className="text-sm text-blue-800 space-y-1">
-                <li>✓ Access to all children's books</li>
-                <li>✓ Interactive read-aloud features</li>
-                <li>✓ Beautiful illustrations</li>
-                <li>✓ One-time payment of ${SUBSCRIPTION_PRICE}</li>
-                <li>✓ Lifetime access</li>
-              </ul>
+          {isLoading && (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
             </div>
-
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isLoading}
-              data-testid="button-continue"
-            >
-              {isLoading ? "Processing..." : "Continue"}
-            </Button>
-          </form>
+          )}
         </CardContent>
       </Card>
     </div>

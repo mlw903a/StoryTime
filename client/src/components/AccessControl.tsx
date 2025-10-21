@@ -1,27 +1,34 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
+import { useAuth } from '@/hooks/useAuth';
+import { Loader2 } from 'lucide-react';
 
 interface AccessControlProps {
   children: React.ReactNode;
 }
 
 export function AccessControl({ children }: AccessControlProps) {
+  const { user, isLoading: authLoading } = useAuth();
   const [, setLocation] = useLocation();
   const [isChecking, setIsChecking] = useState(true);
+  const [hasAccess, setHasAccess] = useState(false);
 
   useEffect(() => {
     const checkAccess = async () => {
-      const storedEmail = localStorage.getItem('userEmail');
-      const hasLocalAccess = localStorage.getItem('hasAccess') === 'true';
+      // Wait for auth to load
+      if (authLoading) {
+        return;
+      }
 
-      if (!storedEmail || !hasLocalAccess) {
+      // If not authenticated, redirect to landing
+      if (!user) {
         setLocation('/');
         return;
       }
 
-      // Verify with backend - DENY by default on error
+      // Check if authenticated user has access
       try {
-        const response = await fetch(`/api/check-access/${encodeURIComponent(storedEmail)}`);
+        const response = await fetch('/api/check-access');
         
         if (!response.ok) {
           throw new Error('Access check failed');
@@ -30,34 +37,36 @@ export function AccessControl({ children }: AccessControlProps) {
         const data = await response.json();
 
         if (!data.hasAccess) {
-          // Clear local storage if access revoked
-          localStorage.removeItem('userEmail');
-          localStorage.removeItem('hasAccess');
-          setLocation('/');
+          // Authenticated but no access - redirect to subscribe
+          setLocation('/subscribe');
         } else {
+          // Has access - show protected content
+          setHasAccess(true);
           setIsChecking(false);
         }
       } catch (error) {
         console.error('Access check failed:', error);
-        // Deny access on error - clear storage and redirect
-        localStorage.removeItem('userEmail');
-        localStorage.removeItem('hasAccess');
-        setLocation('/');
+        // Deny access on error - redirect to subscribe
+        setLocation('/subscribe');
       }
     };
 
     checkAccess();
-  }, [setLocation]);
+  }, [user, authLoading, setLocation]);
 
-  if (isChecking) {
+  if (authLoading || isChecking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <div className="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4" />
+          <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
           <p className="text-muted-foreground">Verifying access...</p>
         </div>
       </div>
     );
+  }
+
+  if (!hasAccess) {
+    return null; // Will redirect
   }
 
   return <>{children}</>;

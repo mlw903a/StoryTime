@@ -7,12 +7,23 @@ import BookReader from "@/pages/book-reader";
 import ModeSelect from "./pages/mode-select";
 import NotFound from "@/pages/not-found";
 import Subscribe from "@/pages/subscribe";
+import Landing from "@/pages/landing";
 import { AccessControl } from "@/components/AccessControl";
+import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
+import { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { LogOut } from "lucide-react";
 import gtgCover from '@assets/G2G Image/GTG 0.jpg';
 import mttCover from '@assets/MTT Image/MTT 1 Title.jpg';
 import hereCover from '@assets/H Image/H 3.jpg';
 
 function LibraryContent() {
+  const handleLogout = () => {
+    window.location.href = '/api/logout';
+  };
+
   return (
     <div className="min-h-screen p-8 relative overflow-hidden" style={{
       background: 'linear-gradient(180deg, #8B4513 0%, #654321 50%, #4A3520 100%)',
@@ -29,11 +40,25 @@ function LibraryContent() {
       }}></div>
       
       <div className="max-w-6xl mx-auto relative z-10">
-        <h1 className="text-4xl font-bold mb-3 text-white text-center drop-shadow-lg">Kids Interactive Books</h1>
-        <p className="text-orange-100 mb-12 text-center drop-shadow">Beautiful read-aloud children's books with interactive features</p>
+        {/* Header with logout */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-4xl font-bold mb-3 text-white text-center drop-shadow-lg">Kids Interactive Books</h1>
+            <p className="text-orange-100 text-center drop-shadow">Beautiful read-aloud children's books with interactive features</p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleLogout}
+            className="bg-white/10 hover:bg-white/20 text-white border-white/30"
+            data-testid="button-logout-library"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
+          </Button>
+        </div>
         
         {/* Bookshelf container */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16 mt-12">
           {/* Good to Go book with shelf */}
           <div className="relative pb-8">
             <a 
@@ -125,10 +150,74 @@ function Library() {
   );
 }
 
+// Smart home route that shows appropriate page based on auth state
+function Home() {
+  const { user, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+  const [hasAccess, setHasAccess] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const checkUserAccess = async () => {
+      if (isLoading) return;
+
+      // Not logged in - show landing
+      if (!user) {
+        setHasAccess(null);
+        return;
+      }
+
+      // Logged in - check if they have access
+      try {
+        const response = await fetch('/api/check-access');
+        const data = await response.json();
+        
+        if (data.hasAccess) {
+          // Has access - redirect to library
+          setLocation('/library');
+        } else {
+          // No access - show subscribe page
+          setHasAccess(false);
+        }
+      } catch (error) {
+        console.error('Access check error:', error);
+        setHasAccess(false);
+      }
+    };
+
+    checkUserAccess();
+  }, [user, isLoading, setLocation]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-book-cream to-amber-50">
+        <Loader2 className="w-8 h-8 animate-spin text-book-blue" />
+      </div>
+    );
+  }
+
+  // Not logged in - show landing
+  if (!user) {
+    return <Landing />;
+  }
+
+  // Logged in but no access - show subscribe
+  if (hasAccess === false) {
+    return <Subscribe />;
+  }
+
+  // Checking access
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-book-cream to-amber-50">
+      <Loader2 className="w-8 h-8 animate-spin text-book-blue" />
+    </div>
+  );
+}
+
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Subscribe} />
+      <Route path="/" component={Home} />
+      <Route path="/subscribe" component={Subscribe} />
       <Route path="/library" component={Library} />
       <Route path="/book/:slug/mode-select" component={ModeSelect} />
       <Route path="/book/:slug/read/:mode" component={BookReader} />
