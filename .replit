@@ -35,6 +35,10 @@ localPort = 37451
 externalPort = 5173
 
 [[ports]]
+localPort = 39209
+externalPort = 5000
+
+[[ports]]
 localPort = 39789
 externalPort = 3001
 
@@ -63,4 +67,4 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_stripe:1.0.0"]
+integrations = ["javascript_stripe:1.0.0", "javascript_log_in_with_replit:1.0.0"]

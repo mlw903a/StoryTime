@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
 import Stripe from "stripe";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 // Initialize Stripe
 if (!process.env.STRIPE_SECRET_KEY) {
@@ -34,6 +35,21 @@ const MAILCHIMP_AUDIENCE_ID = 'ce771a1189';
 const MAILCHIMP_DC = MAILCHIMP_API_KEY.split('-')[1];
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup Replit Auth (IMPORTANT: must be called before routes)
+  await setupAuth(app);
+
+  // Auth route - get current user
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
   // Get all books
   app.get("/api/books", async (req, res) => {
     try {
@@ -88,10 +104,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Subscribe email to Mailchimp and create subscriber
-  app.post("/api/subscribe", async (req, res) => {
+  // Subscribe email to Mailchimp and create subscriber (requires authentication)
+  app.post("/api/subscribe", isAuthenticated, async (req: any, res) => {
     try {
-      const { email } = req.body;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const email = user?.email || req.body.email;
       
       if (!email || !z.string().email().safeParse(email).success) {
         return res.status(400).json({ error: "Valid email is required" });
@@ -120,10 +138,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "Failed to subscribe to mailing list" });
       }
 
-      // Create subscriber in our storage
+      // Create subscriber in our storage linked to user
       const existingSubscriber = await storage.getSubscriber(email);
       if (!existingSubscriber) {
-        await storage.createSubscriber(email);
+        await storage.createSubscriber(email, userId);
       }
 
       res.json({ success: true, message: "Email subscribed successfully" });
@@ -133,10 +151,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Check if email is whitelisted and grant free access
-  app.post("/api/check-whitelist", async (req, res) => {
+  // Check if email is whitelisted and grant free access (requires authentication)
+  app.post("/api/check-whitelist", isAuthenticated, async (req: any, res) => {
     try {
-      const { email } = req.body;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const email = user?.email || req.body.email;
       
       if (!email || !z.string().email().safeParse(email).success) {
         return res.status(400).json({ error: "Valid email is required" });
@@ -146,14 +166,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const isWhitelisted = FREE_ACCESS_EMAILS.includes(email.toLowerCase());
       
       if (isWhitelisted) {
-        // Ensure subscriber exists
+        // Ensure subscriber exists and linked to user
         let subscriber = await storage.getSubscriber(email);
         if (!subscriber) {
-          subscriber = await storage.createSubscriber(email);
+          subscriber = await storage.createSubscriber(email, userId);
         }
 
         // Grant free access with special payment ID
-        await storage.grantAccess(email, 'whitelist-free-access');
+        await storage.grantAccess(email, 'whitelist-free-access', userId);
 
         return res.json({ 
           isWhitelisted: true, 
@@ -172,19 +192,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create Stripe payment intent for one-time purchase
-  app.post("/api/create-payment", async (req, res) => {
+  // Create Stripe payment intent for one-time purchase (requires authentication)
+  app.post("/api/create-payment", isAuthenticated, async (req: any, res) => {
     try {
-      const { email } = req.body;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const email = user?.email || req.body.email;
       
       if (!email || !z.string().email().safeParse(email).success) {
         return res.status(400).json({ error: "Valid email is required" });
       }
 
-      // Ensure subscriber exists
+      // Ensure subscriber exists and linked to user
       let subscriber = await storage.getSubscriber(email);
       if (!subscriber) {
-        subscriber = await storage.createSubscriber(email);
+        subscriber = await storage.createSubscriber(email, userId);
       }
 
       // Create Stripe payment intent with server-defined price
@@ -193,6 +215,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currency: "usd",
         metadata: {
           email,
+          userId,
         },
       });
 
@@ -206,10 +229,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Confirm payment and grant access
-  app.post("/api/confirm-payment", async (req, res) => {
+  // Confirm payment and grant access (requires authentication)
+  app.post("/api/confirm-payment", isAuthenticated, async (req: any, res) => {
     try {
-      const { email, paymentIntentId } = req.body;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const email = user?.email || req.body.email;
+      const { paymentIntentId } = req.body;
       
       if (!email || !paymentIntentId) {
         return res.status(400).json({ error: "Email and payment intent ID are required" });
@@ -235,8 +261,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Email mismatch" });
       }
 
-      // Grant access
-      await storage.grantAccess(email, paymentIntentId);
+      // Grant access linked to user
+      await storage.grantAccess(email, paymentIntentId, userId);
 
       res.json({ success: true, hasAccess: true });
     } catch (error: any) {
@@ -245,7 +271,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Check if user has access
+  // Check if current authenticated user has access
+  app.get("/api/check-access", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const hasAccess = await storage.hasAccessByUserId(userId);
+      res.json({ hasAccess });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to check access" });
+    }
+  });
+
+  // Legacy endpoint - check if user has access by email (kept for backwards compatibility)
   app.get("/api/check-access/:email", async (req, res) => {
     try {
       const { email } = req.params;
