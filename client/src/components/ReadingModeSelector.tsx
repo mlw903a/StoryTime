@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Volume2, BookOpen, ChevronLeft } from 'lucide-react';
+import { Volume2, BookOpen, ChevronLeft, LogOut } from 'lucide-react';
 
 export type ReadingMode = 'listen-and-read' | 'read-by-myself';
 
@@ -14,6 +14,11 @@ export function ReadingModeSelector({ onModeSelect, bookTitle, bookSlug }: Readi
   // Books without audio (only read-by-myself mode available)
   const audioOnlyBooks = ['here'];
   const hasAudio = !audioOnlyBooks.includes(bookSlug || '');
+  
+  const handleLogout = () => {
+    window.location.href = '/api/logout';
+  };
+  
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-cream-50 flex items-center justify-center p-4 relative">
       {/* Back button for all books - with edge buffer */}
@@ -26,6 +31,20 @@ export function ReadingModeSelector({ onModeSelect, bookTitle, bookSlug }: Readi
           data-testid="button-back-mode-select"
         >
           <ChevronLeft className="w-5 h-5" />
+        </Button>
+      </div>
+      
+      {/* Logout button */}
+      <div className="absolute top-8 right-8 z-30">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleLogout}
+          className="bg-white/90 shadow-lg backdrop-blur-sm"
+          data-testid="button-logout-mode-select"
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          Logout
         </Button>
       </div>
       

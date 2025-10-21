@@ -10,7 +10,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ReadingMode } from './ReadingModeSelector';
-import { RotateCcw, Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react';
+import { RotateCcw, Play, Pause, ChevronLeft, ChevronRight, LogOut } from 'lucide-react';
 import { PageTurnViewer } from './PageTurnViewer';
 // Good to Go Images - using GTG spreads
 import gtg0CoverImage from '@assets/G2G Image/GTG 0.jpg';
@@ -249,6 +249,11 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
   const [hasPlayedOnThisPage, setHasPlayedOnThisPage] = useState(false);
   const [currentAudioIndex, setCurrentAudioIndex] = useState(0);
   const [animationTrigger, setAnimationTrigger] = useState<{ direction: 'next' | 'prev'; timestamp: number } | null>(null);
+
+  // Logout handler
+  const handleLogout = () => {
+    window.location.href = '/api/logout';
+  };
 
   // Mobile detection
   const isMobile = useIsMobile();
@@ -587,17 +592,47 @@ export function BookViewer({ bookSlug, readingMode }: BookViewerProps) {
         />
       )}
 
-      {/* Simple back button for Here book only - positioned within padding area */}
+      {/* Back and logout buttons for Here book only - positioned within padding area */}
       {bookSlug === 'here' && (
-        <div className="absolute top-2 right-6 z-30">
+        <>
+          <div className="absolute top-2 left-6 z-30">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => window.history.back()}
+              className="w-10 h-10 rounded-full bg-white/90 shadow-lg hover:scale-105 transition-transform backdrop-blur-sm"
+              data-testid="button-back-here"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </Button>
+          </div>
+          <div className="absolute top-2 right-6 z-30">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              className="bg-white/90 shadow-lg backdrop-blur-sm"
+              data-testid="button-logout-book-here"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
+        </>
+      )}
+      
+      {/* Logout button for other books */}
+      {bookSlug !== 'here' && (
+        <div className="absolute top-4 right-4 z-30">
           <Button
             variant="outline"
-            size="icon"
-            onClick={() => window.history.back()}
-            className="w-10 h-10 rounded-full bg-white/90 shadow-lg hover:scale-105 transition-transform backdrop-blur-sm"
-            data-testid="button-back-here"
+            size="sm"
+            onClick={handleLogout}
+            className="bg-white/90 shadow-lg backdrop-blur-sm"
+            data-testid="button-logout-book"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <LogOut className="w-4 h-4 mr-2" />
+            Logout
           </Button>
         </div>
       )}
