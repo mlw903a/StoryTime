@@ -131,7 +131,28 @@ export default function Subscribe() {
       // Subscribe to Mailchimp
       await apiRequest('POST', '/api/subscribe', { email });
 
-      // Create payment intent (price is set server-side)
+      // Check if email is whitelisted for free access
+      const whitelistResponse = await apiRequest('POST', '/api/check-whitelist', { email });
+      const whitelistData = await whitelistResponse.json();
+
+      if (whitelistData.isWhitelisted && whitelistData.hasAccess) {
+        // Email is whitelisted - grant free access
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('hasAccess', 'true');
+
+        toast({
+          title: "Welcome!",
+          description: "Free access granted! Redirecting to your library...",
+        });
+
+        // Redirect to library after a brief delay
+        setTimeout(() => {
+          setLocation('/library');
+        }, 1500);
+        return;
+      }
+
+      // Not whitelisted - proceed with payment
       const response = await apiRequest('POST', '/api/create-payment', {
         email,
       });
