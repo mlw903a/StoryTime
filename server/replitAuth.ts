@@ -99,8 +99,32 @@ export async function setupAuth(app: Express) {
     passport.use(strategy);
   }
 
-  passport.serializeUser((user: Express.User, cb) => cb(null, user));
-  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+  // Serialize only the user ID to the session
+  passport.serializeUser((user: any, cb) => {
+    cb(null, {
+      id: user.claims?.sub,
+      claims: user.claims,
+      access_token: user.access_token,
+      refresh_token: user.refresh_token,
+      expires_at: user.expires_at,
+    });
+  });
+
+  // Deserialize by reconstructing the user object with stored session data
+  passport.deserializeUser(async (sessionData: any, cb) => {
+    try {
+      // Reconstruct the user object with session data
+      const user = {
+        claims: sessionData.claims,
+        access_token: sessionData.access_token,
+        refresh_token: sessionData.refresh_token,
+        expires_at: sessionData.expires_at,
+      };
+      cb(null, user);
+    } catch (error) {
+      cb(error, null);
+    }
+  });
 
   app.get("/api/login", (req, res, next) => {
     passport.authenticate(`replitauth:${req.hostname}`, {
