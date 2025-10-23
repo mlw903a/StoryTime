@@ -89,17 +89,13 @@ export default function Landing() {
           <h3 className="text-3xl font-bold text-book-text text-center mb-8">
             Featured Books
           </h3>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6 mb-10">
             <div className="bg-white/60 backdrop-blur rounded-lg overflow-hidden shadow-sm">
               <img
                 src={gtgCover}
                 alt="Good to Go book cover"
                 className="w-full h-64 object-cover"
               />
-              <div className="p-4">
-                <h4 className="font-semibold text-book-text mb-1">Good to Go</h4>
-                <p className="text-sm text-book-text/70">Ages 2-6</p>
-              </div>
             </div>
 
             <div className="bg-white/60 backdrop-blur rounded-lg overflow-hidden shadow-sm">
@@ -108,10 +104,6 @@ export default function Landing() {
                 alt="My Tiny Tiger book cover"
                 className="w-full h-64 object-cover"
               />
-              <div className="p-4">
-                <h4 className="font-semibold text-book-text mb-1">My Tiny Tiger</h4>
-                <p className="text-sm text-book-text/70">Ages 3-7</p>
-              </div>
             </div>
 
             <div className="bg-white/60 backdrop-blur rounded-lg overflow-hidden shadow-sm">
@@ -120,11 +112,19 @@ export default function Landing() {
                 alt="Here book cover"
                 className="w-full h-64 object-cover"
               />
-              <div className="p-4">
-                <h4 className="font-semibold text-book-text mb-1">Here</h4>
-                <p className="text-sm text-book-text/70">Ages 3-8</p>
-              </div>
             </div>
+          </div>
+          
+          {/* Prominent CTA Button */}
+          <div className="text-center">
+            <Button
+              onClick={handleLogin}
+              size="lg"
+              className="bg-book-accent hover:bg-book-accent/90 text-white text-xl px-16 py-8 h-auto rounded-xl shadow-lg hover:shadow-xl transition-all"
+              data-testid="button-access-books"
+            >
+              Sign In or Subscribe for $9.99
+            </Button>
           </div>
         </div>
 
