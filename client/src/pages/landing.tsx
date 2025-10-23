@@ -1,5 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { BookOpen, Volume2, Library, Sparkles } from "lucide-react";
+import gtgCover from '@assets/G2G Image/GTG 0.jpg';
+import mttCover from '@assets/MTT Image/MTT 1 Title.jpg';
+import hereCover from '@assets/H Image/H 3.jpg';
 
 export default function Landing() {
   const handleLogin = () => {
@@ -89,7 +92,7 @@ export default function Landing() {
           <div className="grid md:grid-cols-3 gap-6">
             <div className="bg-white/60 backdrop-blur rounded-lg overflow-hidden shadow-sm">
               <img
-                src="/images/good-to-go-cover.png"
+                src={gtgCover}
                 alt="Good to Go book cover"
                 className="w-full h-64 object-cover"
               />
@@ -101,7 +104,7 @@ export default function Landing() {
 
             <div className="bg-white/60 backdrop-blur rounded-lg overflow-hidden shadow-sm">
               <img
-                src="/images/mtt-cover.png"
+                src={mttCover}
                 alt="My Tiny Tiger book cover"
                 className="w-full h-64 object-cover"
               />
@@ -113,7 +116,7 @@ export default function Landing() {
 
             <div className="bg-white/60 backdrop-blur rounded-lg overflow-hidden shadow-sm">
               <img
-                src="/images/here-cover.png"
+                src={hereCover}
                 alt="Here book cover"
                 className="w-full h-64 object-cover"
               />
