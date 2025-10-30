@@ -1,0 +1,781 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good to Go - Interactive Children's Book</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          borderRadius: {
+            lg: "var(--radius)",
+            md: "calc(var(--radius) - 2px)",
+            sm: "calc(var(--radius) - 4px)",
+          },
+          colors: {
+            background: "var(--background)",
+            foreground: "var(--foreground)",
+            card: {
+              DEFAULT: "var(--card)",
+              foreground: "var(--card-foreground)",
+            },
+            primary: {
+              DEFAULT: "var(--primary)",
+              foreground: "var(--primary-foreground)",
+            },
+            secondary: {
+              DEFAULT: "var(--secondary)",
+              foreground: "var(--secondary-foreground)",
+            },
+            muted: {
+              DEFAULT: "var(--muted)",
+              foreground: "var(--muted-foreground)",
+            },
+            accent: {
+              DEFAULT: "var(--accent)",
+              foreground: "var(--accent-foreground)",
+            },
+            border: "var(--border)",
+            ring: "var(--ring)",
+          },
+          fontFamily: {
+            sans: ["Nunito", "system-ui", "sans-serif"],
+          }
+        },
+      }
+    };
+    </script>
+    <style>
+      :root {
+        --background: hsl(45 50% 97%);
+        --foreground: hsl(210 15% 20%);
+        --card: hsl(0 0% 100%);
+        --card-foreground: hsl(210 15% 20%);
+        --primary: hsl(211 70% 60%);
+        --primary-foreground: hsl(0 0% 100%);
+        --secondary: hsl(42 25% 88%);
+        --secondary-foreground: hsl(210 15% 25%);
+        --muted: hsl(42 20% 92%);
+        --muted-foreground: hsl(210 10% 45%);
+        --accent: hsl(42 85% 65%);
+        --accent-foreground: hsl(210 15% 20%);
+        --border: hsl(42 20% 85%);
+        --ring: hsl(211 70% 60%);
+        --radius: 16px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: hsl(210 25% 8%);
+          --foreground: hsl(45 20% 95%);
+          --card: hsl(210 25% 12%);
+          --card-foreground: hsl(45 20% 95%);
+          --primary: hsl(211 60% 55%);
+          --primary-foreground: hsl(0 0% 100%);
+          --secondary: hsl(210 20% 15%);
+          --secondary-foreground: hsl(45 15% 85%);
+          --muted: hsl(210 20% 18%);
+          --muted-foreground: hsl(45 10% 65%);
+          --accent: hsl(42 70% 50%);
+          --accent-foreground: hsl(210 25% 8%);
+          --border: hsl(210 20% 20%);
+          --ring: hsl(211 60% 55%);
+        }
+      }
+
+      body {
+        font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+        background-color: hsl(var(--background));
+        color: hsl(var(--foreground));
+      }
+
+      .book-page {
+        transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+      }
+
+      .book-page.entering {
+        transform: translateX(100%);
+      }
+
+      .book-page.exiting {
+        transform: translateX(-100%);
+      }
+
+      .controls-hidden {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+
+      .page-turn-animation {
+        animation: pageTurn 0.6s ease-in-out;
+      }
+
+      @keyframes pageTurn {
+        0% { transform: rotateY(0deg); }
+        50% { transform: rotateY(-90deg); }
+        100% { transform: rotateY(0deg); }
+      }
+
+      .touch-feedback {
+        transition: transform 0.15s ease;
+      }
+
+      .touch-feedback:active {
+        transform: scale(0.95);
+      }
+
+      .progress-bar {
+        transition: width 0.1s linear;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .loading-spinner {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    </style>
+</head>
+
+<body class="bg-background text-foreground overflow-hidden">
+  <!-- @COMPONENT: BookReader [main interactive book reading interface] -->
+  <div class="relative h-screen w-full flex flex-col">
+    
+    <!-- Header with book title and page indicator -->
+    <!-- @COMPONENT: BookHeader [title and navigation info] -->
+    <div class="absolute top-0 left-0 right-0 z-20 bg-gradient-to-b from-background/90 to-transparent p-4 transition-all duration-300" id="headerBar">
+      <div class="flex items-center justify-between max-w-4xl mx-auto">
+        <div class="flex items-center space-x-3">
+          <button class="w-10 h-10 rounded-full bg-card shadow-lg flex items-center justify-center touch-feedback" id="backButton">
+            <svg class="w-5 h-5 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <h1 class="text-lg font-semibold text-foreground">Good to Go</h1>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+          <div class="text-sm font-medium text-muted-foreground bg-card px-3 py-1 rounded-full shadow-sm">
+            <span id="currentPage" data-bind="currentPage">1</span> / <span id="totalPages" data-bind="totalPages">5</span>
+          </div>
+          <button class="w-10 h-10 rounded-full bg-card shadow-lg flex items-center justify-center touch-feedback" id="settingsButton">
+            <svg class="w-5 h-5 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- @END_COMPONENT: BookHeader -->
+
+    <!-- Main book content area -->
+    <!-- @COMPONENT: BookViewer [displays book pages with touch navigation] -->
+    <div class="flex-1 relative overflow-hidden bg-background">
+      <!-- Loading state -->
+      <div class="absolute inset-0 flex items-center justify-center bg-background z-10" id="loadingScreen">
+        <div class="text-center">
+          <div class="loading-spinner w-8 h-8 border-3 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p class="text-muted-foreground">Loading your book...</p>
+        </div>
+      </div>
+
+      <!-- Book pages container -->
+      <div class="relative w-full h-full flex items-center justify-center" id="bookContainer">
+        
+        <!-- Page 1: Title Page -->
+        <div class="book-page absolute inset-0 flex items-center justify-center p-4" id="page1" data-page="1">
+          <div class="max-w-2xl w-full aspect-[4/3] bg-card rounded-2xl shadow-2xl overflow-hidden">
+            <!-- User's uploaded title page image -->
+            <img 
+              src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABkAGQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=" 
+              alt="Good to Go - Title Page with Blue Boots" 
+              class="w-full h-full object-contain" 
+              data-mock-image="true"
+              data-implementation="Replace with user's actual page 1 image"
+            />
+          </div>
+        </div>
+
+        <!-- Page 2: Gilly-Ann waking up -->
+        <div class="book-page absolute inset-0 flex items-center justify-center p-4 opacity-0" id="page2" data-page="2">
+          <div class="max-w-2xl w-full aspect-[4/3] bg-card rounded-2xl shadow-2xl overflow-hidden">
+            <!-- User's uploaded page 2 image -->
+            <img 
+              src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABkAGQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=" 
+              alt="Page 2 - Gilly-Ann waking up and stretching" 
+              class="w-full h-full object-contain"
+              data-mock-image="true"
+              data-implementation="Replace with user's actual page 2 image"
+            />
+          </div>
+        </div>
+
+        <!-- Page 3: Getting dressed -->
+        <div class="book-page absolute inset-0 flex items-center justify-center p-4 opacity-0" id="page3" data-page="3">
+          <div class="max-w-2xl w-full aspect-[4/3] bg-card rounded-2xl shadow-2xl overflow-hidden">
+            <!-- User's uploaded page 3 image -->
+            <img 
+              src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABkAGQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=" 
+              alt="Page 3 - Gilly-Ann putting on her boots" 
+              class="w-full h-full object-contain"
+              data-mock-image="true"
+              data-implementation="Replace with user's actual page 3 image"
+            />
+          </div>
+        </div>
+
+        <!-- Page 4: Breakfast scene -->
+        <div class="book-page absolute inset-0 flex items-center justify-center p-4 opacity-0" id="page4" data-page="4">
+          <div class="max-w-2xl w-full aspect-[4/3] bg-card rounded-2xl shadow-2xl overflow-hidden">
+            <!-- User's uploaded page 4 image -->
+            <img 
+              src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABkAGQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=" 
+              alt="Page 4 - Family breakfast scene with Gilly-Ann and dog" 
+              class="w-full h-full object-contain"
+              data-mock-image="true"
+              data-implementation="Replace with user's actual page 4 image"
+            />
+          </div>
+        </div>
+
+        <!-- Page 5: Pops leaving -->
+        <div class="book-page absolute inset-0 flex items-center justify-center p-4 opacity-0" id="page5" data-page="5">
+          <div class="max-w-2xl w-full aspect-[4/3] bg-card rounded-2xl shadow-2xl overflow-hidden">
+            <!-- User's uploaded page 5 image -->
+            <img 
+              src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCABkAGQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=" 
+              alt="Page 5 - Pops leaving for work scene" 
+              class="w-full h-full object-contain"
+              data-mock-image="true"
+              data-implementation="Replace with user's actual page 5 image"
+            />
+          </div>
+        </div>
+
+        <!-- Touch areas for navigation -->
+        <div class="absolute left-0 top-0 w-1/4 h-full z-10" id="prevTouchArea"></div>
+        <div class="absolute right-0 top-0 w-1/4 h-full z-10" id="nextTouchArea"></div>
+      </div>
+    </div>
+    <!-- @END_COMPONENT: BookViewer -->
+
+    <!-- Audio controls and navigation -->
+    <!-- @COMPONENT: BookControls [audio playback and page navigation] -->
+    <div class="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-background/95 to-transparent p-4 transition-all duration-300" id="controlsBar">
+      <div class="max-w-4xl mx-auto">
+        
+        <!-- Audio progress bar -->
+        <div class="mb-4">
+          <div class="flex items-center space-x-3 mb-2">
+            <span class="text-sm text-muted-foreground font-medium" id="currentTime" data-bind="audioCurrentTime">0:00</span>
+            <div class="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+              <div class="progress-bar h-full bg-primary rounded-full transition-all duration-100" id="progressBar" style="width: 0%"></div>
+            </div>
+            <span class="text-sm text-muted-foreground font-medium" id="totalTime" data-bind="audioTotalTime">1:30</span>
+          </div>
+          
+          <!-- Interactive progress slider -->
+          <input 
+            type="range" 
+            min="0" 
+            max="100" 
+            value="0" 
+            class="w-full h-2 bg-muted rounded-full appearance-none cursor-pointer slider" 
+            id="audioSlider"
+            data-implementation="Should control audio playback position"
+          />
+        </div>
+
+        <!-- Main controls -->
+        <div class="flex items-center justify-between">
+          
+          <!-- Left side - Page navigation -->
+          <div class="flex items-center space-x-2">
+            <button 
+              class="w-12 h-12 rounded-full bg-card shadow-lg flex items-center justify-center touch-feedback disabled:opacity-50 disabled:cursor-not-allowed" 
+              id="prevButton"
+              data-event="click:previousPage"
+              data-implementation="Navigate to previous page"
+            >
+              <svg class="w-6 h-6 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            
+            <div class="text-sm font-medium text-muted-foreground px-3 py-2">
+              Page <span id="pageIndicator" data-bind="currentPage">1</span>
+            </div>
+            
+            <button 
+              class="w-12 h-12 rounded-full bg-card shadow-lg flex items-center justify-center touch-feedback disabled:opacity-50 disabled:cursor-not-allowed" 
+              id="nextButton"
+              data-event="click:nextPage"
+              data-implementation="Navigate to next page"
+            >
+              <svg class="w-6 h-6 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Center - Audio controls -->
+          <div class="flex items-center space-x-3">
+            <button 
+              class="w-12 h-12 rounded-full bg-card shadow-lg flex items-center justify-center touch-feedback" 
+              id="rewind15Button"
+              data-event="click:rewind15"
+              data-implementation="Rewind audio by 15 seconds"
+            >
+              <svg class="w-5 h-5 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.5 8c-2.65 0-5.36.861-7.15 2.48C4.04 11.814 3.5 13.134 3.5 14.5c0 1.378.540 2.698 1.85 4.02C7.14 20.139 9.85 21 12.5 21s5.36-.861 7.15-2.48c1.31-1.322 1.85-2.642 1.85-4.02 0-1.366-.54-2.686-1.85-4.02C17.86 8.861 15.15 8 12.5 8z"/>
+                <text x="12.5" y="16" text-anchor="middle" class="text-xs font-bold">15</text>
+              </svg>
+            </button>
+            
+            <button 
+              class="w-16 h-16 rounded-full bg-primary shadow-lg flex items-center justify-center touch-feedback" 
+              id="playPauseButton"
+              data-event="click:togglePlayPause"
+              data-implementation="Toggle audio playback"
+            >
+              <svg class="w-8 h-8 text-primary-foreground" id="playIcon" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg class="w-8 h-8 text-primary-foreground hidden" id="pauseIcon" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+            
+            <button 
+              class="w-12 h-12 rounded-full bg-card shadow-lg flex items-center justify-center touch-feedback" 
+              id="forward15Button"
+              data-event="click:forward15"
+              data-implementation="Forward audio by 15 seconds"
+            >
+              <svg class="w-5 h-5 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.5 8c-2.65 0-5.36.861-7.15 2.48C4.04 11.814 3.5 13.134 3.5 14.5c0 1.378.540 2.698 1.85 4.02C7.14 20.139 9.85 21 12.5 21s5.36-.861 7.15-2.48c1.31-1.322 1.85-2.642 1.85-4.02 0-1.366-.54-2.686-1.85-4.02C17.86 8.861 15.15 8 12.5 8z"/>
+                <text x="12.5" y="16" text-anchor="middle" class="text-xs font-bold">15</text>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Right side - Additional controls -->
+          <div class="flex items-center space-x-2">
+            <button 
+              class="w-12 h-12 rounded-full bg-card shadow-lg flex items-center justify-center touch-feedback" 
+              id="autoPlayButton"
+              data-event="click:toggleAutoPlay"
+              data-implementation="Toggle auto-advance to next page when audio ends"
+            >
+              <svg class="w-5 h-5 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7M5 5l7 7-7 7"/>
+              </svg>
+            </button>
+            
+            <button 
+              class="w-12 h-12 rounded-full bg-card shadow-lg flex items-center justify-center touch-feedback" 
+              id="volumeButton"
+              data-event="click:toggleMute"
+              data-implementation="Toggle audio mute"
+            >
+              <svg class="w-5 h-5 text-foreground" id="volumeIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M9 9v6l4 2V7L9 9z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- @END_COMPONENT: BookControls -->
+
+    <!-- Settings panel (hidden by default) -->
+    <!-- @COMPONENT: SettingsPanel [reading preferences and options] -->
+    <div class="absolute inset-0 bg-background/90 backdrop-blur-sm z-30 hidden" id="settingsPanel">
+      <div class="flex items-center justify-center h-full p-4">
+        <div class="bg-card rounded-2xl shadow-2xl max-w-md w-full p-6">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-semibold">Reading Settings</h2>
+            <button class="w-8 h-8 rounded-full bg-muted flex items-center justify-center" id="closeSettingsButton">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">Auto-advance pages</span>
+              <button class="w-12 h-6 bg-muted rounded-full relative transition-colors duration-200" id="autoAdvanceToggle">
+                <div class="w-5 h-5 bg-card rounded-full shadow-sm transition-transform duration-200 translate-x-0.5"></div>
+              </button>
+            </div>
+            
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">Show page text</span>
+              <button class="w-12 h-6 bg-primary rounded-full relative transition-colors duration-200" id="showTextToggle">
+                <div class="w-5 h-5 bg-card rounded-full shadow-sm transition-transform duration-200 translate-x-6"></div>
+              </button>
+            </div>
+            
+            <div>
+              <label class="text-sm font-medium block mb-2">Reading speed</label>
+              <input type="range" min="0.5" max="1.5" step="0.1" value="1" class="w-full" id="speedSlider" />
+              <div class="flex justify-between text-xs text-muted-foreground mt-1">
+                <span>Slow</span>
+                <span>Normal</span>
+                <span>Fast</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- @END_COMPONENT: SettingsPanel -->
+  </div>
+  <!-- @END_COMPONENT: BookReader -->
+
+  <!-- Audio element for playback -->
+  <audio id="bookAudio" preload="auto">
+    <!-- Gentle nature sounds as placeholder -->
+    <!-- @IMPLEMENTATION: Replace with actual book narration audio -->
+    <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmIZBSWK3vLNeSgKJ37J8N2QOQkUXrDpzkdFCgeZ4PTuhDYJGWWy5dCUQAoYZ7zr3EZCCD2HwOF8HwgmZcT" type="audio/wav">
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    (function() {
+      // App state
+      const state = {
+        currentPage: 1,
+        totalPages: 5,
+        isPlaying: false,
+        audioProgress: 0,
+        autoAdvance: true,
+        showText: true,
+        volume: 1,
+        isMuted: false,
+        controlsVisible: true,
+        lastInteraction: Date.now()
+      };
+
+      // DOM elements
+      const elements = {
+        pages: document.querySelectorAll('.book-page'),
+        currentPageEl: document.getElementById('currentPage'),
+        totalPagesEl: document.getElementById('totalPages'),
+        pageIndicator: document.getElementById('pageIndicator'),
+        playPauseButton: document.getElementById('playPauseButton'),
+        playIcon: document.getElementById('playIcon'),
+        pauseIcon: document.getElementById('pauseIcon'),
+        prevButton: document.getElementById('prevButton'),
+        nextButton: document.getElementById('nextButton'),
+        progressBar: document.getElementById('progressBar'),
+        audioSlider: document.getElementById('audioSlider'),
+        currentTime: document.getElementById('currentTime'),
+        totalTime: document.getElementById('totalTime'),
+        audio: document.getElementById('bookAudio'),
+        loadingScreen: document.getElementById('loadingScreen'),
+        headerBar: document.getElementById('headerBar'),
+        controlsBar: document.getElementById('controlsBar'),
+        settingsPanel: document.getElementById('settingsPanel'),
+        settingsButton: document.getElementById('settingsButton'),
+        closeSettingsButton: document.getElementById('closeSettingsButton'),
+        prevTouchArea: document.getElementById('prevTouchArea'),
+        nextTouchArea: document.getElementById('nextTouchArea')
+      };
+
+      // Initialize app
+      function init() {
+        // Hide loading screen after delay
+        setTimeout(() => {
+          elements.loadingScreen.style.display = 'none';
+          elements.pages[0].classList.add('fade-in');
+        }, 1500);
+
+        // Set initial state
+        updatePageDisplay();
+        
+        // Set up event listeners
+        setupEventListeners();
+        
+        // Start auto-hide timer for controls
+        startAutoHideTimer();
+        
+        // TODO: Load actual audio files for each page
+        // TODO: Implement proper audio progress tracking
+        // TODO: Add haptic feedback for mobile devices
+        console.log('BookReader initialized - ready for real audio integration');
+      }
+
+      function setupEventListeners() {
+        // Page navigation
+        elements.prevButton.addEventListener('click', prevPage);
+        elements.nextButton.addEventListener('click', nextPage);
+        
+        // Touch navigation
+        elements.prevTouchArea.addEventListener('click', prevPage);
+        elements.nextTouchArea.addEventListener('click', nextPage);
+        
+        // Audio controls
+        elements.playPauseButton.addEventListener('click', togglePlayPause);
+        elements.audioSlider.addEventListener('input', seekAudio);
+        
+        // Settings
+        elements.settingsButton.addEventListener('click', showSettings);
+        elements.closeSettingsButton.addEventListener('click', hideSettings);
+        
+        // Touch interaction tracking
+        document.addEventListener('touchstart', handleInteraction);
+        document.addEventListener('click', handleInteraction);
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', handleKeyPress);
+        
+        // Swipe gestures
+        let touchStartX = 0;
+        let touchStartY = 0;
+        
+        document.addEventListener('touchstart', (e) => {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        });
+        
+        document.addEventListener('touchend', (e) => {
+          const touchEndX = e.changedTouches[0].clientX;
+          const touchEndY = e.changedTouches[0].clientY;
+          const deltaX = touchEndX - touchStartX;
+          const deltaY = touchEndY - touchStartY;
+          
+          // Only trigger if horizontal swipe is dominant
+          if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+            if (deltaX > 0) {
+              prevPage();
+            } else {
+              nextPage();
+            }
+          }
+        });
+      }
+
+      function prevPage() {
+        if (state.currentPage > 1) {
+          changePage(state.currentPage - 1);
+        }
+      }
+
+      function nextPage() {
+        if (state.currentPage < state.totalPages) {
+          changePage(state.currentPage + 1);
+        }
+      }
+
+      function changePage(newPage) {
+        if (newPage < 1 || newPage > state.totalPages) return;
+        
+        const currentPageEl = elements.pages[state.currentPage - 1];
+        const newPageEl = elements.pages[newPage - 1];
+        
+        // Animate page transition
+        currentPageEl.style.opacity = '0';
+        currentPageEl.style.transform = 'scale(0.95)';
+        
+        setTimeout(() => {
+          newPageEl.style.opacity = '1';
+          newPageEl.style.transform = 'scale(1)';
+          newPageEl.classList.add('fade-in');
+        }, 200);
+        
+        state.currentPage = newPage;
+        updatePageDisplay();
+        
+        // Reset audio for new page
+        state.isPlaying = false;
+        updatePlayButton();
+        
+        // TODO: Load audio for new page
+        console.log(`Changed to page ${newPage} - load corresponding audio`);
+      }
+
+      function togglePlayPause() {
+        state.isPlaying = !state.isPlaying;
+        updatePlayButton();
+        
+        if (state.isPlaying) {
+          // TODO: Start audio playback
+          startAudioProgress();
+          console.log('Audio playback started');
+        } else {
+          // TODO: Pause audio playback
+          console.log('Audio playback paused');
+        }
+      }
+
+      function updatePlayButton() {
+        if (state.isPlaying) {
+          elements.playIcon.classList.add('hidden');
+          elements.pauseIcon.classList.remove('hidden');
+        } else {
+          elements.playIcon.classList.remove('hidden');
+          elements.pauseIcon.classList.add('hidden');
+        }
+      }
+
+      function updatePageDisplay() {
+        elements.currentPageEl.textContent = state.currentPage;
+        elements.pageIndicator.textContent = state.currentPage;
+        elements.totalPagesEl.textContent = state.totalPages;
+        
+        // Update navigation button states
+        elements.prevButton.disabled = state.currentPage === 1;
+        elements.nextButton.disabled = state.currentPage === state.totalPages;
+      }
+
+      function startAudioProgress() {
+        // Simulate audio progress - replace with real audio tracking
+        const duration = 90; // 1.5 minutes placeholder
+        let currentTime = 0;
+        
+        const progressInterval = setInterval(() => {
+          if (!state.isPlaying) {
+            clearInterval(progressInterval);
+            return;
+          }
+          
+          currentTime += 0.1;
+          state.audioProgress = currentTime / duration;
+          
+          elements.progressBar.style.width = `${state.audioProgress * 100}%`;
+          elements.audioSlider.value = state.audioProgress * 100;
+          elements.currentTime.textContent = formatTime(currentTime);
+          elements.totalTime.textContent = formatTime(duration);
+          
+          if (currentTime >= duration) {
+            clearInterval(progressInterval);
+            state.isPlaying = false;
+            updatePlayButton();
+            
+            // Auto-advance to next page if enabled
+            if (state.autoAdvance && state.currentPage < state.totalPages) {
+              setTimeout(() => nextPage(), 1000);
+            }
+          }
+        }, 100);
+      }
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+      }
+
+      function seekAudio(e) {
+        const progress = parseFloat(e.target.value) / 100;
+        state.audioProgress = progress;
+        elements.progressBar.style.width = `${progress * 100}%`;
+        
+        // TODO: Seek actual audio to this position
+        console.log(`Seeking to ${Math.round(progress * 100)}%`);
+      }
+
+      function showSettings() {
+        elements.settingsPanel.classList.remove('hidden');
+      }
+
+      function hideSettings() {
+        elements.settingsPanel.classList.add('hidden');
+      }
+
+      function handleInteraction() {
+        state.lastInteraction = Date.now();
+        
+        if (!state.controlsVisible) {
+          showControls();
+        }
+        
+        startAutoHideTimer();
+      }
+
+      function startAutoHideTimer() {
+        clearTimeout(window.autoHideTimer);
+        window.autoHideTimer = setTimeout(() => {
+          if (Date.now() - state.lastInteraction > 3000) {
+            hideControls();
+          }
+        }, 3000);
+      }
+
+      function showControls() {
+        state.controlsVisible = true;
+        elements.headerBar.style.opacity = '1';
+        elements.controlsBar.style.opacity = '1';
+        elements.headerBar.style.transform = 'translateY(0)';
+        elements.controlsBar.style.transform = 'translateY(0)';
+      }
+
+      function hideControls() {
+        state.controlsVisible = false;
+        elements.headerBar.style.opacity = '0';
+        elements.controlsBar.style.opacity = '0';
+        elements.headerBar.style.transform = 'translateY(-100%)';
+        elements.controlsBar.style.transform = 'translateY(100%)';
+      }
+
+      function handleKeyPress(e) {
+        switch(e.key) {
+          case 'ArrowLeft':
+            e.preventDefault();
+            prevPage();
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            nextPage();
+            break;
+          case ' ':
+            e.preventDefault();
+            togglePlayPause();
+            break;
+          case 'Escape':
+            if (!elements.settingsPanel.classList.contains('hidden')) {
+              hideSettings();
+            }
+            break;
+        }
+      }
+
+      // Initialize when DOM is ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- PWA service worker registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(() => console.log('ServiceWorker registered'))
+          .catch(() => console.log('ServiceWorker registration failed'));
+      });
+    }
+  </script>
+</body>
+</html>

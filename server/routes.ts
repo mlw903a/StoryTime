@@ -3,15 +3,15 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
 import Stripe from "stripe";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupAuth, isAuthenticated } from "./localAuth";
 
-// Initialize Stripe
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+// Initialize Stripe (optional for local development)
+let stripe: Stripe | null = null;
+if (process.env.STRIPE_SECRET_KEY && process.env.STRIPE_SECRET_KEY !== 'sk_test_dummy_key_for_local_dev') {
+  stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2023-10-16",
+  });
 }
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
-});
 
 // Server-side price constant (in cents)
 const SUBSCRIPTION_PRICE_CENTS = 999; // $9.99
@@ -26,13 +26,13 @@ const FREE_ACCESS_EMAILS = [
   // Example: 'admin@example.com', 'teacher@school.edu'
 ].map(email => email.toLowerCase());
 
-// Mailchimp configuration
-if (!process.env.MAILCHIMP_API_KEY) {
-  throw new Error('Missing required Mailchimp API key: MAILCHIMP_API_KEY');
+// Mailchimp configuration (optional for local development)
+let MAILCHIMP_API_KEY: string | null = null;
+let MAILCHIMP_DC: string | null = null;
+if (process.env.MAILCHIMP_API_KEY && process.env.MAILCHIMP_API_KEY !== 'dummy_key_for_local_dev') {
+  MAILCHIMP_API_KEY = process.env.MAILCHIMP_API_KEY;
+  MAILCHIMP_DC = MAILCHIMP_API_KEY.split('-')[1];
 }
-const MAILCHIMP_API_KEY = process.env.MAILCHIMP_API_KEY;
-const MAILCHIMP_AUDIENCE_ID = 'ce771a1189';
-const MAILCHIMP_DC = MAILCHIMP_API_KEY.split('-')[1];
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup Replit Auth (IMPORTANT: must be called before routes)
